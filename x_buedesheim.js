@@ -455,17 +455,17 @@ export default function install(E) {
     laterne: `<svg viewBox="0 0 48 48"><path d="M17 12 q7-10 14 0" fill="none" stroke="#6b5a4a" stroke-width="2.5"/><rect x="15" y="12" width="18" height="5" rx="2" fill="#6b5a4a"/><rect x="16" y="17" width="16" height="20" rx="3" fill="#ffe9a8"/><path d="M24 32 q-5-5 0-11 q5 6 0 11z" fill="#ff9a3c"/><path d="M16 17 v20 M32 17 v20 M24 17 v4" stroke="#6b5a4a" stroke-width="2"/><rect x="14" y="37" width="20" height="5" rx="2" fill="#6b5a4a"/></svg>`
   });
 
-  const hakima = new E.Chibi({ hair: 0x2b1d1a, hairStyle: 'bun', shirt: 0x3d4f7c, pants: 0x2f3648, shoes: 0x8a3a4a, scale: 1.0, hatColor: 0xf3e9dc, scarf: 0xf28bb3 });
-  const daniel = new E.Chibi({ hair: 0x3a2a22, hairStyle: 'short', shirt: 0x6f9a6a, pants: 0x4e5568, shoes: 0x4a3a30, scale: 1.1, hatColor: 0x4f7fb5, scarf: 0xe9b949 });
-  const amina = new E.Chibi({ hair: 0x2b1d1a, hairStyle: 'braids', shirt: 0xffd166, dress: 0xf39a4a, pants: 0xf8d9c4, shoes: 0x8a5a44, scale: 0.63, hatColor: 0xe8607f, scarf: 0x9fdcc4 });
-  const rania = new E.Chibi({ hair: 0x33221c, hairStyle: 'curly', shirt: 0x9fd3f5, pants: 0x5b8fd6, shoes: 0xe8607f, scale: 0.58, bow: 0xffd166, hatColor: 0xb58ae0, scarf: 0xffd166 });
+  const hakima = new E.Chibi({ hair: 0x2b1d1a, hairStyle: 'bun', shirt: 0xe6dccb, pants: 0x4a4a52, shoes: 0xf0f0f0, scale: 1.0, hatColor: 0xe6dccb, scarf: 0xd9cbb8 });
+  const daniel = new E.Chibi({ hair: 0xc98a4a, hairStyle: 'short', beard: true, shirt: 0x8a6a50, pants: 0x7fa3c8, shoes: 0x4a4a3a, scale: 1.1, hatColor: 0x26262c, scarf: 0x8a6a50 });
+  const amina = new E.Chibi({ hair: 0xd9b070, hairStyle: 'curly', curlsLong: true, glasses: true, glassesColor: 0x5a4a4a, shirt: 0xf6c6d8, pants: 0x2f3650, shoes: 0x3d5a8a, scale: 0.66, hatColor: 0xf6c6d8, scarf: 0xcfd6e6 });
+  const rania = new E.Chibi({ hair: 0x4a3026, hairStyle: 'short', shirt: 0x9dbfae, pants: 0x9dbfae, shoes: 0xc9a0a8, scale: 0.5, hatColor: 0xb04a9a, scarf: 0xf2c9d8 });
   Object.assign(E.CHAR, { Hakima: hakima, Daniel: daniel, Amina: amina, Rania: rania });
   E.ALLCHARS.push(hakima, daniel, amina, rania);
   Object.assign(E.SPEAKERS, {
-    Hakima: { color: '#5b6fa8', hair: '#2b1d1a', bun: true },
-    Daniel: { color: '#6f9a6a', hair: '#3a2a22' },
-    Amina: { color: '#f39a4a', hair: '#2b1d1a', braids: true },
-    Rania: { color: '#b58ae0', hair: '#33221c', curls: true },
+    Hakima: { color: '#b9a98f', hair: '#2b1d1a', bun: true },
+    Daniel: { color: '#8a6a50', hair: '#c98a4a' },
+    Amina: { color: '#e890b0', hair: '#d9b070', curls: true },
+    Rania: { color: '#7fae98', hair: '#4a3026' },
     'Wölkchen': { color: '#7c78a8', svg: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2c2748"/><circle cx="14" cy="14" r="1.6" fill="#ffe9a8"/><circle cx="52" cy="10" r="1.2" fill="#ffe9a8"/><circle cx="48" cy="54" r="1.4" fill="#ffe9a8"/><g fill="#8d89b5"><circle cx="22" cy="38" r="12"/><circle cx="42" cy="38" r="12"/><circle cx="32" cy="29" r="13"/><rect x="18" y="38" width="28" height="12" rx="6"/></g><path d="M22 30 l7 2 M42 30 l-7 2" stroke="#3a3558" stroke-width="2.2" stroke-linecap="round"/><circle cx="26" cy="37" r="2.6" fill="#2d2840"/><circle cx="38" cy="37" r="2.6" fill="#2d2840"/><circle cx="20" cy="42" r="2.6" fill="#f2a6c4" opacity=".7"/><circle cx="44" cy="42" r="2.6" fill="#f2a6c4" opacity=".7"/><ellipse cx="32" cy="44" rx="2.4" ry="1.8" fill="#3a3558"/></svg>` }
   });
 
