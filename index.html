@@ -3243,6 +3243,7 @@ BUILD.berge = (R, opts = {}) => {
     act: async () => {
       if (!flag('rehe_weg')) { await blocked(); return; }
       if (flag('ticket_benutzt')) { await rideUp(); return; }
+      if (has('gondelticket')) { removeItem('gondelticket'); setFlag('ticket_benutzt'); Sound.place(); await rideUp(); return; }
       if (state.seen.ts2) await dialog(descOf(game.hot.talstation)); state.seen.ts2 = true;
     },
     use: {
