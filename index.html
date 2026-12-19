@@ -1378,6 +1378,12 @@ function tryInteract(it) {
   let dx = j.x - p.x, dz = j.z - p.z; const L = Math.hypot(dx, dz) || 1;
   const ap = V3(p.x + dx / L * it.reach * 0.75, 0, p.z + dz / L * it.reach * 0.75);
   resolveCollisions(ap, 0.35); clampBounds(ap);
+  if (Math.hypot(ap.x - p.x, ap.z - p.z) > it.reach) {
+    // Der direkte Platz davor ist verstellt (Sofa, Tisch): einen freien Platz rund um das Ziel suchen
+    let best = null, bd = 1e9; const R = it.reach * 0.92;
+    for (let x = p.x - R; x <= p.x + R; x += 0.2) for (let z = p.z - R; z <= p.z + R; z += 0.2) { if (Math.hypot(x - p.x, z - p.z) > R || !navFree(x, z, julia.radius + 0.06)) continue; const d = Math.hypot(x - j.x, z - j.z); if (d < bd) { bd = d; best = [x, z]; } }
+    if (best) { ap.x = best[0]; ap.z = best[1]; }
+  }
   walkTo(ap.x, ap.z, () => {
     const q = itPos(it); const jj = julia.group.position;
     if (Math.hypot(q.x - jj.x, q.z - jj.z) <= it.reach + 0.6 && it.enabled) { julia.faceTo(q.x - jj.x, q.z - jj.z, 1, 1); it.onUse(it); }
@@ -1387,8 +1393,67 @@ function tryInteract(it) {
 }
 
 /* ---------- Bewegung ---------- */
-const player = { target: null, onArrive: null, stuck: 0 };
-function walkTo(x, z, cb) { player.target = V3(x, 0, z); clampBounds(player.target); player.onArrive = cb || null; player.stuck = 0; }
+const player = { target: null, onArrive: null, stuck: 0, path: [], final: null, retry: 0 };
+/* Wegsuche um Hindernisse herum (Raster + A*), damit Julia nicht an Möbeln und Figuren hängen bleibt */
+function navFree(x, z, rad) {
+  const b = game.bounds;
+  if (b.rect) { if (x < b.rect[0] - 0.01 || x > b.rect[1] + 0.01 || z < b.rect[2] - 0.01 || z > b.rect[3] + 0.01) return false; }
+  else if (Math.hypot(x - (b.cx || 0), z - (b.cz || 0)) > b.r + 0.01) return false;
+  for (const c of game.colliders) { if (c.r <= 0) continue; const m = c.r + rad; const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < m * m) return false; }
+  return true;
+}
+function navSee(ax, az, bx, bz, rad) {
+  const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 0.15));
+  for (let i = 1; i < n; i++) { const t = i / n; if (!navFree(ax + (bx - ax) * t, az + (bz - az) * t, rad)) return false; }
+  return true;
+}
+function findPath(sx, sz, gx, gz) {
+  const rad = julia.radius + 0.04, C = 0.3, b = game.bounds;
+  findPath.partial = false;
+  if (navSee(sx, sz, gx, gz, rad - 0.03)) return [];
+  let x0, x1, z0, z1;
+  if (b.rect) { x0 = b.rect[0]; x1 = b.rect[1]; z0 = b.rect[2]; z1 = b.rect[3]; } else { x0 = (b.cx || 0) - b.r; x1 = (b.cx || 0) + b.r; z0 = (b.cz || 0) - b.r; z1 = (b.cz || 0) + b.r; }
+  const W = Math.min(160, Math.ceil((x1 - x0) / C) + 1), H = Math.min(160, Math.ceil((z1 - z0) / C) + 1);
+  const free = new Int8Array(W * H);   // 0 unbekannt, 1 frei, -1 belegt
+  const isFree = (i, j) => { if (i < 0 || j < 0 || i >= W || j >= H) return false; const k = j * W + i; if (!free[k]) free[k] = navFree(x0 + i * C, z0 + j * C, rad) ? 1 : -1; return free[k] === 1; };
+  const near = (x, z, maxR) => { const ci = Math.round((x - x0) / C), cj = Math.round((z - z0) / C); let best = null, bd = 1e9;
+    for (let r = 0; r <= maxR && !best; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const i = ci + di, j = cj + dj; if (!isFree(i, j)) continue; const d = Math.hypot(x0 + i * C - x, z0 + j * C - z); if (d < bd) { bd = d; best = [i, j]; } }
+    return best; };
+  const S = near(sx, sz, 4), G = near(gx, gz, 6); if (!S || !G) return null;
+  const N = W * H, g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const sk = S[1] * W + S[0], gk = G[1] * W + G[0]; g[sk] = 0;
+  const open = [sk], f = new Float32Array(N).fill(1e9); f[sk] = 0;
+  const hh = k => { const i = k % W, j = (k / W) | 0; return Math.hypot(i - G[0], j - G[1]); };
+  let guard = 0, bestK = sk, bestH = hh(sk); findPath.partial = false;
+  while (open.length && guard++ < 30000) {
+    let bi = 0; for (let n = 1; n < open.length; n++) if (f[open[n]] < f[open[bi]]) bi = n;
+    const k = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (k === gk) break; if (closed[k]) continue; closed[k] = 1;
+    { const h = hh(k); if (h < bestH) { bestH = h; bestK = k; } }
+    const i = k % W, j = (k / W) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (!isFree(ni, nj)) continue;
+      if (di && dj && (!isFree(i + di, j) || !isFree(i, j + dj))) continue;
+      const nk = nj * W + ni; if (closed[nk]) continue; const ng = g[k] + (di && dj ? 1.4142 : 1);
+      if (ng < g[nk]) { g[nk] = ng; from[nk] = k; f[nk] = ng + hh(nk); open.push(nk); }
+    }
+  }
+  // Ziel liegt in einer abgeschlossenen Ecke: so nah wie möglich herangehen
+  let ek = gk; if (from[gk] < 0 && gk !== sk) { if (bestK === sk) return null; ek = bestK; findPath.partial = true; }
+  const pts = []; for (let k = ek; k >= 0 && k !== sk; k = from[k]) pts.push([x0 + (k % W) * C, z0 + ((k / W) | 0) * C]);
+  pts.reverse();
+  // Ecken glätten: Wegpunkte überspringen, solange freie Sicht besteht
+  const out = []; let cx = sx, cz = sz, n = 0;
+  while (n < pts.length) { let m = pts.length - 1; while (m > n && !navSee(cx, cz, pts[m][0], pts[m][1], rad - 0.03)) m--; out.push(V3(pts[m][0], 0, pts[m][1])); cx = pts[m][0]; cz = pts[m][1]; n = m + 1; }
+  return out;
+}
+function walkTo(x, z, cb) {
+  const fin = V3(x, 0, z); clampBounds(fin);
+  let path = null; try { path = findPath(julia.group.position.x, julia.group.position.z, fin.x, fin.z); } catch (e) { path = null; }
+  player.path = path || []; player.final = fin; player.retry = 0;
+  player.target = player.path.length ? player.path.shift() : fin; if (player.target !== fin && !findPath.partial) player.path.push(fin);
+  player.onArrive = cb || null; player.stuck = 0;
+}
 function clampBounds(p) {
   const b = game.bounds;
   if (b.rect) { p.x = clamp(p.x, b.rect[0], b.rect[1]); p.z = clamp(p.z, b.rect[2], b.rect[3]); }
@@ -1429,8 +1494,15 @@ function updatePlayer(dt) {
   if (!player.target || game.ride) { if (!game.ride) julia.moving = false; return; }
   const r = stepChar(julia, player.target.x, player.target.z, dt, julia.speed);
   if (r === 'stuck') { player.stuck += dt; } else player.stuck = 0;
+  if (r === true && player.path && player.path.length) { player.target = player.path.shift(); player.stuck = 0; return; }
+  if (r !== true && player.stuck > 0.35 && player.final && player.retry < 2) {
+    // hängen geblieben: einmal neu planen, vom jetzigen Standpunkt aus
+    player.retry++; player.stuck = 0;
+    let path = null; try { path = findPath(julia.group.position.x, julia.group.position.z, player.final.x, player.final.z); } catch (e) {}
+    if (path && path.length) { player.path = path; if (!findPath.partial) player.path.push(player.final); player.target = player.path.shift(); return; }
+  }
   if (r === true || player.stuck > 0.35) {
-    julia.moving = false; player.target = null;
+    julia.moving = false; player.target = null; player.path = [];
     const cb = player.onArrive; player.onArrive = null; if (cb) cb();
   }
 }
