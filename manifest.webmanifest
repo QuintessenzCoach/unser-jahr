@@ -1,0 +1,15 @@
+{
+  "name": "Julias Jahr",
+  "short_name": "Julias Jahr",
+  "description": "Ein Weihnachtsabenteuer für Julia",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff1f5",
+  "theme_color": "#f0a3c6",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
