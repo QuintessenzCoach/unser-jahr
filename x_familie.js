@@ -35,7 +35,7 @@ export default function install(E) {
           oo_tisch: ['Der Kaffeetisch. Das gute Geschirr, Sahne in der Schüssel und ein Kuchen, der für doppelt so viele Leute reichen würde.'],
           oo_kranz: ['Der Adventskranz mitten auf dem Tisch. Vier Kerzen, alle noch aus.'],
           oo_kranz_an: ['Vier Kerzen brennen. Die Stube leuchtet.'],
-          oo_anrichte: ['Die Anrichte mit den Familienfotos. Lotta und Lene stehen ganz vorn, frisch gerahmt.'],
+          oo_anrichte: ['Die Anrichte mit den Familienfotos. Lotti und Lene stehen ganz vorn, frisch gerahmt.'],
           oo_sessel: ['Opas schwarzer Ledersessel. Wer sich hier hineinsetzt, steht so schnell nicht wieder auf.'],
           oo_fenster: ['Draußen schneit es leise. Drinnen tickt die Uhr und klappert das Geschirr.'],
           oo_baum: ['Ein kleiner Weihnachtsbaum mit Strohsternen. Einige davon haben eindeutig Kinder gebastelt.']
@@ -44,14 +44,14 @@ export default function install(E) {
     },
     items: {
       baumstern: { name: 'Baumstern', desc: 'Der goldene Stern für die Tanne der Hocks. Ein Zacken ist leicht verbogen.' },
-      streichhoelzer: { name: 'Streichhölzer', desc: 'Eine Schachtel Streichhölzer aus Omas Anrichte.' }
+      streichhoelzer: { name: 'Streichhölzer', desc: 'Eine Schachtel Streichhölzer. Gut für alles, was brennen soll.' }
     },
     hearts: {
-      h_hocks: { title: 'Heiligabend in Otterberg', text: 'Jedes Jahr Raclette bei meiner Schwester, und jedes Jahr freue ich mich wieder darauf. Weil du mittendrin sitzt, lachst, zuhörst und das letzte Pfännchen teilst. Meine Familie ist längst auch deine. Und du machst aus jedem vollen Haus ein Zuhause.' },
-      h_omaopa: { title: 'Wie du Familie machst', text: 'Du setzt dich dazu, fragst nach früher und hörst wirklich zu. Oma und Opa strahlen, wenn du durch die Tür kommst. Lotta und Lene lernen von dir, wie man füreinander da ist. Ich lerne es auch noch. Jeden Tag.' }
+      h_hocks: { title: 'Heiligabend in Otterberg', text: 'Jedes Jahr Raclette bei meiner Schwester, und jedes Jahr freue ich mich wieder darauf. Weil du mittendrin sitzt, lachst, zuhörst und das letzte Pfännchen teilst. Meine Familie ist längst auch deine. Und ganz ehrlich: Inzwischen freuen sie sich mehr auf dich als auf mich. Zu Recht.' },
+      h_omaopa: { title: 'Wie du Familie machst', text: 'Du setzt dich dazu, fragst nach früher und hörst wirklich zu. Oma und Opa strahlen, wenn du durch die Tür kommst. Lotti und Lene lernen von dir, wie man füreinander da ist. Ich lerne es auch noch. Jeden Tag.' }
     }
   });
-  Object.assign(E.ITEMS, { baumstern: { name: 'Baumstern', p: 'otterberg' }, streichhoelzer: { name: 'Streichhölzer', p: 'omaopa' } });
+  Object.assign(E.ITEMS, { baumstern: { name: 'Baumstern', p: 'otterberg' } });
   Object.assign(E.ICONS, {
     baumstern: `<svg viewBox="0 0 48 48"><path d="M24 4 L29.5 17.5 L44 18.5 L33 28 L36.5 42 L24 34.5 L11.5 42 L15 28 L4 18.5 L18.5 17.5Z" fill="#f4c04f" stroke="#d99a2a" stroke-width="2" stroke-linejoin="round"/><path d="M24 12 L26.5 20 L24 24 L21.5 20Z" fill="#fff3c4"/></svg>`,
     streichhoelzer: `<svg viewBox="0 0 48 48"><rect x="6" y="16" width="30" height="20" rx="3" fill="#e0483f"/><rect x="6" y="30" width="30" height="6" rx="2" fill="#5a3a2a"/><rect x="11" y="20" width="20" height="7" rx="2" fill="#fff3df"/><g transform="rotate(35 36 14)"><rect x="34" y="4" width="3" height="22" rx="1.5" fill="#e3bd8f"/><ellipse cx="35.5" cy="5" rx="3.2" ry="4" fill="#c0392b"/></g></svg>`

@@ -67,7 +67,7 @@ export default function install(E) {
           hl_stein_haus: 'Ein Stein mit einem eingeritzten Haus.',
           hl_teich: 'Ein kleiner Höhlensee. Das Wasser ist so klar, dass sich deine Laterne darin doppelt sieht. Zwei Lichter sind besser als eins.',
           hl_pilze: 'Leuchtpilze. Sie glimmen einfach vor sich hin und machen sich um gar nichts Sorgen. Beneidenswert.',
-          hl_tropfstein: 'Ein Tropfstein. Er wächst einen Zentimeter in hundert Jahren und ist damit völlig zufrieden. Geduld hat er dir voraus.',
+          hl_tropfstein: 'Ein Tropfstein. Er wächst einen Zentimeter in hundert Jahren und ist damit völlig zufrieden. Niemand hetzt ihn.',
           hl_ausgang: 'Der Ausgang. Draußen ist es hell, und das Tal ist noch genau da, wo du es gelassen hast.'
         },
         items: {
@@ -227,24 +227,24 @@ export default function install(E) {
     scenes: {
       bued_moehre: ['Du nimmst dir eine Möhre. Mundraub ist das nicht. Eher eine Leihgabe an die Kunst.'],
       bued_kinder_vor: [
-        'Amina: Das ist Herr Paragraf. Er ist Anwalt. Wie Mama.',
-        'Rania: Aber er hat keine Nase! Ohne Nase kann er nicht arbeiten!',
+        'Amina: Das ist Herr Paragraf. Er ist Anwalt. Wie Mama. Aber ohne Nase kann er nicht arbeiten.',
+        'Rania: Nase!',
         'Amina: Er braucht eine Möhre. Eine echte. Und solange passt er auf Papas Schlüssel auf. Das ist ein Pfand. Sagt Mama immer.'
       ],
       bued_nase: [
         'Du drückst Herrn Paragraf die Möhre mitten ins Gesicht. Er sieht sofort deutlich seriöser aus.',
-        'Rania: Jetzt kann er arbeiten!',
+        'Rania: Nase! Da!',
         'Amina: Herr Paragraf sagt Danke. Und er gibt das Pfand frei.',
         'Amina zieht einen Autoschlüssel aus dem Schal des Schneemanns. Er ist eiskalt. Der Schlüssel, nicht der Schneemann. Na gut, beide.'
       ],
       bued_kinder_nach: [
-        'Rania: Herr Paragraf hat jetzt Feierabend.',
+        'Rania tätschelt Herrn Paragraf den Bauch. Er hat jetzt Feierabend.',
         'Amina: Mama schreibt gleich einen Vertrag, oder? Wir hätten da noch ein paar Ideen.'
       ],
       bued_kinder_ende: [
         'Amina: Das mit dem Pony war ein guter Paragraf. Wir gehen in Berufung.',
-        'Rania: Was ist Berufung?',
-        'Amina: Weiß ich nicht. Aber Mama gewinnt damit immer.'
+        'Rania: Pony!',
+        'Amina: Siehst du. Rania ist auch dafür. Das sind schon zwei Stimmen.'
       ],
       bued_schluessel: [
         'Daniel: Mein Schlüssel! Wo war der denn? Nein. Sag es nicht. Ich will es gar nicht wissen.',
@@ -976,6 +976,8 @@ export default function install(E) {
     };
     const ambTo = (v, dur = 1.4) => { const a = amb.v; return E.tween(dur, k => setAmb(E.lerp(a, v, E.easeInOut(k)))); };
     setAmb(litCount() + (gotHeart('h_mut') ? 1 : 0));
+    const musLight = () => { try { window.MUSIC && window.MUSIC.setLight && window.MUSIC.setLight(litCount() / 3); } catch (e) {} };
+    musLight(); E.onUpdate((() => { let last = -1, acc = 0; return dt => { acc += dt; if (acc < 0.5) return; acc = 0; const n = litCount(); if (n !== last) { last = n; musLight(); } }; })());
 
     // Boden und Wände
     E.makeIsland(R, 10, 0x4a4470, 0x2c2748, { rim: 0x5a5484, rock: 0x3a3558 });

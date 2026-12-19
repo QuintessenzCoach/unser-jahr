@@ -187,7 +187,7 @@ export default function install(E) {
         if (k === 'birds') every(2600, () => { if (Math.random() < 0.6) { const f = rnd(2400, 3600), n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone({ f: f * rnd(0.94, 1.06), f2: f * rnd(1.1, 1.35), dur: 0.07, vol: 0.016, at: i * 0.11, type: 'sine', a: 0.01, rev: 0.4 }); } });
         if (k === 'drips') every(1700, () => { if (Math.random() < 0.7) { const f = rnd(900, 1700); tone({ f, f2: f * 1.5, dur: 0.06, vol: 0.03, type: 'sine', a: 0.003, rev: 1.4 }); } });
         if (k === 'fire') every(260, () => { if (Math.random() < 0.55) noise({ f: rnd(1200, 4200), dur: rnd(0.008, 0.03), vol: rnd(0.006, 0.022), q: 2 }); });
-        if (k === 'chimes') every(5200, () => { if (Math.random() < 0.5) { const f = [N.A5, N.D6, N['F#6'], N.E6][Math.floor(Math.random() * 4)]; bell(f, 0.012, 0, 1.4, 1.2); bell(f * 1.5, 0.008, 0.18, 1.2, 1.2); } });
+        if (k === 'chimes') every(5200, () => { if (Math.random() < 0.5) { const f = [N.A5, 1046.5, 1396.91, N.D6][Math.floor(Math.random() * 4)]; bell(f, 0.012, 0, 1.4, 1.2); bell(f * 1.5, 0.008, 0.18, 1.2, 1.2); } });
         if (k === 'clock') every(1000, () => { tone({ f: 2100, dur: 0.012, vol: 0.006, type: 'square', a: 0.001 }); tone({ f: 1500, dur: 0.012, vol: 0.005, type: 'square', at: 0.5, a: 0.001 }); });
         if (k === 'creak') every(7000, () => { if (Math.random() < 0.45) tone({ f: rnd(150, 210), f2: rnd(95, 130), dur: 0.5, vol: 0.012, type: 'sawtooth', a: 0.15, rev: 0.6 }); });
       }
@@ -299,7 +299,7 @@ export default function install(E) {
   const BEE_PLACES = ['wohnzimmer', 'hof', 'scheune', 'fitness', 'nachbarn', 'invita', 'buedesheim', 'berge', 'gipfel', 'hoehle', 'markt', 'otterberg', 'omaopa', 'neptunbad', 'hotel'];
   const BEE_SVG = '<svg viewBox="0 0 48 48"><ellipse cx="17" cy="15" rx="9" ry="6" fill="#fff" opacity=".9" transform="rotate(-25 17 15)"/><ellipse cx="31" cy="15" rx="9" ry="6" fill="#fff" opacity=".9" transform="rotate(25 31 15)"/><ellipse cx="24" cy="28" rx="13" ry="11" fill="#ffc93c"/><path d="M17 19.5 Q24 17 31 19.5 M13.5 25 Q24 22 34.5 25 M13 31.5 Q24 29 35 31.5" stroke="#5a3d1e" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="19.5" cy="26" r="1.8" fill="#2d2230"/><circle cx="28.5" cy="26" r="1.8" fill="#2d2230"/><path d="M21 31 Q24 33.5 27 31" stroke="#2d2230" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
   const beeCount = () => BEE_PLACES.filter(p => E.flag('gbee_' + p)).length;
-  E.beeCount = beeCount; E.BEE_TOTAL = BEE_PLACES.length;
+  E.beeCount = beeCount; E.BEE_TOTAL = BEE_PLACES.length; E.beeMissing = () => BEE_PLACES.filter(p => !E.flag('gbee_' + p));
   E.mergeStory({
     scenes: {
       gbee_first: ['Eine goldene Biene! Sie brummt dir einmal um den Kopf und setzt sich dann zufrieden auf deine Schulter.', 'Jannis: Ach ja. Ein paar von meinen Mädels sind mir dieses Jahr ausgebüxt. In jedem Ort eine. Die goldenen sind die frechsten.', 'Jannis: Wenn du alle fünfzehn findest, gibt es eine Urkunde. Mit Siegel. Ich bin da sehr förmlich.'],
@@ -422,7 +422,7 @@ export default function install(E) {
     #tLogo.legend .over { display: flex; align-items: center; gap: 12px; color: #ffe9a8; font-weight: 700; font-size: clamp(15px, 4.6vw, 24px); letter-spacing: .34em; text-transform: uppercase; text-shadow: 0 2px 0 #1b1640, 0 0 14px rgba(20,10,60,.9); padding-left: .34em; }
     #tLogo.legend .over span { width: clamp(18px, 7vw, 44px); height: 2px; background: linear-gradient(90deg, transparent, #ffe9a8); }
     #tLogo.legend .over span:last-child { transform: scaleX(-1); }
-    #tLogo.legend .big { position: relative; font-weight: 700; font-size: clamp(92px, 29vw, 170px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; margin-top: 2px; }
+    #tLogo.legend .big { position: relative; font-weight: 700; font-size: clamp(88px, 26.5vw, 160px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; margin-top: 2px; }
     #tLogo.legend .big i { font-style: normal; display: block; }
     #tLogo.legend .big .bk { position: absolute; inset: 0; color: #1b1640; -webkit-text-stroke: 12px #1b1640; text-shadow: 0 8px 0 #0f0b2a, 0 16px 30px rgba(5,0,40,.7); }
     #tLogo.legend .big .ft { position: relative; background: linear-gradient(180deg, #fffbe0 6%, #ffe08a 34%, #d99a2b 52%, #fff0b0 58%, #e9b64a 78%, #8a5a14 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.5px rgba(255,246,200,.75); }

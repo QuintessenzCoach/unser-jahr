@@ -94,7 +94,7 @@ export default function install(E) {
         'Jannis: Siehst du. Genau deshalb brauchen wir den Vertrag.'
       ],
       kiste_mit_vertrag: [
-        'Jannis: Und weil Hakima den Vertrag mit der großen Lotta schon wasserdicht gemacht hat, sind die Mädels heute bestens versorgt.',
+        'Jannis: Und weil Hakima den Vertrag mit der großen Lotta schon wasserdicht gemacht hat, sind die Mädels bestens versorgt, wenn es so weit ist.',
         'Lotti: Die große Lotta hat gesagt, wir dürfen ganz lange aufbleiben!',
         'Jannis: Darüber reden wir noch. Schatz, schau auf deine Reisekarte. Da ist ein neuer Ort. Nimm die Bademäntel mit.'
       ],
@@ -266,7 +266,7 @@ export default function install(E) {
         'Rechts neben dem Weihnachtsbaum steht eine kleine Truhe mit einem Herzbrief. Tippe sie an.'
       ],
       fin_vertrag: [
-        'Bademäntel hast du. Was fehlt, ist jemand, der heute Nacht auf die Mädels aufpasst. Mit Brief und Siegel.',
+        'Bademäntel hast du. Was fehlt, ist jemand, der über Nacht auf die Mädels aufpasst. Mit Brief und Siegel.',
         'Fahr über die Reisekarte nach Büdesheim zu Hakima und kümmere dich um den Babysitter-Vertrag. Danach öffnet das Neptunbad.'
       ],
       fin_bad_los: [
@@ -309,7 +309,7 @@ export default function install(E) {
     hearts: {
       h_markt: {
         title: 'Die mit dem Leuchten',
-        text: 'Du machst aus jedem Dezember ein Fest. Du denkst an alle, packst für alle, bastelst bis in die Nacht. Und dann stehst du am Baum und leuchtest heller als jede Lichterkette. Mein schönstes Geschenk warst jedes Jahr du.'
+        text: 'Im Dezember denkst du an alle. Du planst und packst, bis jeder etwas hat, das wirklich zu ihm passt. Und dann stehst du am Baum und leuchtest heller als jede Lichterkette. Mein schönstes Geschenk warst jedes Jahr du.'
       },
       h_aufguss: {
         title: 'Die, bei der mir warm wird',
@@ -343,7 +343,7 @@ export default function install(E) {
       'Jannis: Das nächste Jahr wird unseres. Ich hab das im Gefühl. Und du weißt, dass ich sonst alles nachrechne.',
       'Julia: Und was machen wir jetzt?',
       'Jannis: Erst Kaffee. Dann nach Hause zu den Mädels. Und dann suchst du dir einen Termin aus, an dem das alles wirklich passiert.',
-      'Jannis: Ich liebe dich. Frohe Weihnachten, und alles Liebe zum Geburtstag.'
+      'Jannis: Ich liebe dich. Frohe Weihnachten. Und in drei Tagen feiern wir dich gleich noch einmal.'
     ]
   };
   E.mergeStory(STORY);
@@ -499,7 +499,7 @@ export default function install(E) {
   const HEART_PLACES = {
     h_zuhause: 'im Wohnzimmer', h_hof: 'auf dem Hof', h_boogie: 'in der Scheune', h_fitness: 'im Fitnessraum hinter der Scheune',
     h_sonntag: 'bei den Nachbarn', h_nachbarn: 'bei den Nachbarn', h_praxis: 'im InVita', h_volvo: 'in Büdesheim', h_hakima: 'in Büdesheim',
-    h_gipfel: 'am Gipfelkreuz', h_mut: 'in der Höhle in den Bergen', h_markt: 'auf dem Weihnachtsmarkt', h_aufguss: 'im Neptunbad'
+    h_gipfel: 'am Gipfelkreuz', h_mut: 'in der Höhle in den Bergen', h_markt: 'auf dem Weihnachtsmarkt', h_aufguss: 'im Neptunbad', h_hocks: 'in Otterberg', h_omaopa: 'bei Oma und Opa'
   };
   function heartsNeeded() {
     // Sicherheitsnetz: gibt es im Spiel (noch) weniger Herzbriefe als nötig, sinkt die Schwelle, damit niemand festhängt
@@ -723,7 +723,7 @@ export default function install(E) {
     E.setSky('#33416f', '#f1a98b');
     E.hemi.color.set(0xffe6cf); E.hemi.groundColor.set(0x6fb5ae);
     setLights(1.75, 0xffc9a0, 1.45);
-    E.makeIsland(R, 9.6, 0x9ad6cc, 0xcdb9a6, { rim: 0xbfe6dd, rock: 0xb7a79a });
+    E.makeIsland(R, 9.6, 0x9ad6cc, 0xcdb9a6, { rim: 0xbfe6dd, rock: 0xb7a79a, deco: 'none' });
     E.addClouds(R, 0xf7c9c0, 3, 18, 7);
     // Boden
     mk(G.rboxS, 0xe7dcc8, { y: 0.03, sx: 12.5, sy: 0.12, sz: 12.5, cast: false, recv: true }, R);
@@ -1432,14 +1432,15 @@ export default function install(E) {
       const inv = document.getElementById('inv'), uh = document.getElementById('useHint'); if (inv) inv.classList.add('hidden'); if (uh) uh.classList.add('hidden');
       b.style.transition = 'opacity 1s ease'; b.style.pointerEvents = 'none';
       setTimeout(() => { b.style.opacity = '0'; setTimeout(() => b.remove(), 1100); }, 350);
+      try { window.MUSIC && window.MUSIC.play('finale'); } catch (e) {}
       await E.showVoucher(true);
       E.overlay(`<div class="polaroid" style="margin-bottom:150px"><img src="img/sofa.jpg" alt=""><div class="cap">♥</div></div>`);
       await E.dialog(E.L('outro'));
       E.closeOverlay();
-      st().done = true; E.saveState();
+      st().done = true; E.saveState(true);
       E.showEnd();
     }
-    return { start: [2.9, 3.0], bounds: { rect: [-3.9, 3.9, -0.3, 3.6] }, camDist: 14.5, camCenter: [-0.4, -1.0], bannerSmall: 'Nacht', onEnter: async () => { if (!st().done) await scene(); } };
+    return { start: [2.9, 3.0], bounds: { rect: [-3.9, 3.9, -0.3, 3.6] }, camDist: 14.5, camCenter: [-0.4, -1.0], bannerSmall: 'Nacht', music: 'hotel', onEnter: async () => { if (!st().done) await scene(); } };
   }
   E.registerPlace('hotelzimmer', { name: 'Zimmer 27', open: () => E.flag('nacht'), build: buildZimmer });
 

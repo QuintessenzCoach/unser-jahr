@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Ein Weihnachtsabenteuer</title>
-<meta name="claude:search" content="Ein liebevoll gestaltetes Point-and-Click-Adventure im Browser mit niedlichen 3D-Chibi-Figuren, vier kleinen Diorama-Orten, Inventar, Gesprächen mit Auswahl und Rätseln wie Sicherungskasten, Fernrohr-Suchbild und Zahlenschloss. Es beginnt mit einer kleinen Swipe-App und endet mit einem Geschenk samt Gutschein.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" type="image/png" href="img/icon-192.png">
-<meta name="theme-color" content="#fbe3ec">
+<meta name="theme-color" content="#f0a3c6">
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: "Fredoka"; src: url("fonts/fredoka.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
@@ -35,7 +34,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; height: 100%; overflow: hidden;
+    margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; -webkit-touch-callout: none;
     font-family: "Fredoka", "Baloo 2", system-ui, sans-serif;
     color: var(--ink);
     background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
@@ -98,11 +97,11 @@
     border: 1px solid rgba(255,255,255,.85);
     -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35);
     box-shadow: 0 8px 24px rgba(70,40,80,.14), inset 0 1px 0 rgba(255,255,255,.95);
-    max-width: 62vw;
+    max-width: 50vw; min-width: 0;
   }
   body[data-q="low"] #hud .lvl, body[data-q="low"] #inv, body[data-q="low"] #dialog, body[data-q="low"] #title p.sub, body[data-q="low"] #toast { -webkit-backdrop-filter: none; backdrop-filter: none; }
   body[data-q="low"] #hud .lvl, body[data-q="low"] #inv { background: rgba(255,255,255,.9); }
-  #hud .lvl small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-soft); letter-spacing: .6px; text-transform: uppercase; }
+  #hud .lvl small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-soft); letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #hud .lvl b { display: block; font-size: 16px; font-weight: 600; line-height: 1.15; }
   #hud .prog {
     margin-top: 6px; display: inline-flex; align-items: center; gap: 6px;
@@ -112,7 +111,7 @@
   #hud .prog.bump { transform: scale(1.18); }
   #hud .sp { flex: 1; }
   .iconbtn {
-    pointer-events: auto; width: 44px; height: 44px; border-radius: 50%;
+    pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
     background: linear-gradient(180deg, #ffffff, #fff3f7); border: 1px solid rgba(255,255,255,.9);
     box-shadow: 0 4px 0 rgba(180,130,150,.35), 0 8px 18px rgba(70,40,80,.14), inset 0 1px 0 #fff;
     font-size: 21px; font-weight: 700; color: var(--rose-deep); display: grid; place-items: center;
@@ -124,7 +123,7 @@
   /* ---------- Toast & Banner ---------- */
   #toast {
     position: fixed; z-index: 40; left: 50%; top: calc(var(--sat) + 96px); transform: translate(-50%, -12px);
-    max-width: min(88vw, 440px); background: rgba(255,255,255,.86); color: var(--ink);
+    width: max-content; max-width: min(88vw, 440px); background: rgba(255,255,255,.86); color: var(--ink);
     padding: 11px 18px; border-radius: 18px; font-size: 16px; font-weight: 500; text-align: center;
     border: 1px solid rgba(255,255,255,.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     box-shadow: 0 10px 28px rgba(90,40,80,.2); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none;
@@ -385,6 +384,9 @@
   .match p { font-size: 18px; max-width: 320px; }
   .match .trans { font-family: "Caveat", cursive; font-size: 34px; line-height: 1.2; }
   .match.fadeT { background: linear-gradient(160deg, #3a3150, #6a5a80); }
+  /* Querformat auf dem Handy: bitte hochkant */
+  #turnMe { display: none; position: fixed; inset: 0; z-index: 200; background: #2b2148; color: #fff; align-items: center; justify-content: center; text-align: center; font-size: 20px; font-weight: 600; padding: 24px; }
+  @media (orientation: landscape) and (max-height: 500px) { #turnMe { display: flex; } }
 </style>
 </head>
 <body>
@@ -424,12 +426,14 @@
 <canvas id="fx"></canvas>
 <div id="stick"><i class="base"></i><i class="knob"></i></div>
 <div id="fade"></div>
+<div id="turnMe">Bitte dreh das Handy hochkant. ♥</div>
 <div id="loading"><div><span class="heartbeat">♥</span><br>Einen Moment, die Welt wird gebaut …</div></div>
 
 <!-- Texte vom Autor: muss VOR dem Spielcode geladen werden -->
-<script src="story2.js"></script>
-<script src="minigames.js"></script>
-<script src="music.js"></script>
+<script>window.BUILD_V = "1219c";</script>
+<script src="story2.js?v=1219c"></script>
+<script src="minigames.js?v=1219c"></script>
+<script src="music.js?v=1219c"></script>
 <script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_feel.js"];</script>
 <script>
   // Falls Three.js nicht geladen werden kann (z. B. keine Verbindung), freundliche Meldung statt leerem Bildschirm
@@ -851,13 +855,14 @@ class Chibi {
     mk(G.cylLo, col, { y: 0.48, z: 0.52, sx: 0.016, sy: 0.12, sz: 0.016, rz: Math.PI / 2, nocast: true }, H);
   }
   buildBeard() {
-    const H = this.head, c = this.o.hair;
-    const beard = new THREE.SphereGeometry(0.5, 22, 14, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48);
-    mk(beard, c, { y: 0.47, z: 0.07, sx: 1.08, sy: 1.0, sz: 0.95 }, H);
+    // Bart etwas heller als das Haar und schmaler, damit Wangen und Gesicht auf Spieldistanz lesbar bleiben
+    const H = this.head, c = this.o.beardColor || new THREE.Color(this.o.hair).lerp(new THREE.Color(0xd9b08a), 0.28).getHex();
+    const beard = new THREE.SphereGeometry(0.5, 22, 14, 0, Math.PI * 2, Math.PI * 0.6, Math.PI * 0.4);
+    mk(beard, c, { y: 0.47, z: 0.07, sx: 1.02, sy: 1.0, sz: 0.95 }, H);
     mk(G.sphere, c, { y: 0.06, z: 0.3, sx: 0.28, sy: 0.18, sz: 0.2 }, H);
     mk(capsule(0.05, 0.18), c, { y: 0.31, z: 0.5, rz: Math.PI / 2 }, H);
     // Mund auf dem Bart etwas nach vorne
-    mk(new THREE.TorusGeometry(0.06, 0.017, 6, 14, Math.PI), 0x7a2f3e, { y: 0.24, z: 0.53, rz: Math.PI, nocast: true }, H);
+    mk(new THREE.TorusGeometry(0.06, 0.017, 6, 14, Math.PI), 0xc7586c, { y: 0.24, z: 0.53, rz: Math.PI, nocast: true }, H);
   }
   setSuit(on) {
     this.suitHat.visible = on;
@@ -1583,7 +1588,7 @@ canvas.addEventListener('pointerup', e => {
   if (!downPos) return;
   const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
   downPos = null;
-  if (moved > 18 || !game.input) return;
+  if (moved > 22 || !game.input) return;
   handleTap(e.clientX, e.clientY);
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1741,7 +1746,7 @@ function typeLine(text) {
     const chars = Array.from(text);
     const iv = setInterval(() => {
       i++; el.textContent = chars.slice(0, i).join('');
-      if (i % 3 === 0) Sound.blip();
+      if (i % 4 === 0 && chars[i - 1] && chars[i - 1].trim()) Sound.blip();
       if (i >= chars.length) { clearInterval(iv); done = true; }
     }, 24);
     const adv = (e) => {
@@ -1927,7 +1932,10 @@ function freshState() {
   return { v: 3, place: 'hof', inv: ['album'], flags: {}, digits: [null, null, null, null], seen: {}, hintLvl: {}, photos: [], hearts: [], prologDone: false, done: false };
 }
 let state = freshState();
-function saveState() { writeSave({ st: state }); }
+// Während eine Aktion läuft (withBusy), wird nicht zwischengespeichert: so bleibt nach einem Neuladen mitten im Dialog
+// kein halber Zustand zurück (Gegenstand weg, Belohnung noch nicht da). Nach 25 s oder am Ende der Aktion wird gespeichert.
+let busy = false, busyT0 = 0;
+function saveState(force) { if (!force && busy && performance.now() - busyT0 < 25000) return; writeSave({ st: state }); }
 function loadState() { const s = loadSave().st; if (s && s.v === 3) { state = Object.assign(freshState(), s); return true; } return false; }
 const has = id => state.inv.includes(id);
 const flag = f => !!state.flags[f];
@@ -1990,7 +1998,7 @@ function addItem(id, quiet) {
   if (!has(id)) state.inv.push(id);
   selected = null; renderInv(); saveState();
   const b = $('inv').querySelector(`[data-id="${id}"]`); if (b) b.classList.add('new');
-  if (!quiet) { Sound.pick(); toast(`Neu im Inventar: ${itemName(id)}`, 2600); }
+  if (!quiet) { Sound.pick(); if (!state.seen.itemHint) { state.seen.itemHint = true; toast(`Neu im Inventar: ${itemName(id)}. Tippe unten darauf und dann auf das, wofür du es brauchst.`, 6000); } else toast(`Neu im Inventar: ${itemName(id)}`, 2600); }
   EXT.onItem.forEach(fn => { try { fn(id, !!quiet); } catch (e) { console.error(e); } });
 }
 function removeItem(id) { state.inv = state.inv.filter(x => x !== id); if (selected === id) selected = null; renderInv(); saveState(); }
@@ -2036,11 +2044,10 @@ function addPhoto(...names) { names.forEach(n => { if (!state.photos.includes(n)
 /* =====================================================================
    9. Hotspots und Gespräche
    ===================================================================== */
-let busy = false;
 let elapsed = 0;
 async function withBusy(fn) {
-  if (busy) return; busy = true; const prev = game.input; game.input = false;
-  try { await fn(); } finally { busy = false; game.input = prev || game.mode === 'level'; updateHUD(); saveState(); }
+  if (busy) return; busy = true; busyT0 = performance.now(); const prev = game.input; game.input = false;
+  try { await fn(); } catch (e) { console.error('Aktion fehlgeschlagen:', e); try { closeOverlay(); } catch (_) {} try { await fadeIn(); } catch (_) {} } finally { busy = false; game.input = prev || game.mode === 'level'; updateHUD(); saveState(true); }
 }
 function hot(id, obj, o = {}) {
   const person = o.kind === 'person';
@@ -2115,6 +2122,7 @@ function updateHUD() {
   $('hHearts').textContent = (state.hearts || []).length;
 }
 function hintKey() {
+  hintKey.elsewhere = null;
   for (const fn of EXT.hint) { try { const k = fn(); if (k) return k; } catch (e) {} }
   const p = state.place;
   const d = state.digits;
@@ -2139,6 +2147,7 @@ function hintKey() {
   const here = order.find(([pl]) => pl === p || (p === 'gipfel' && pl === 'berge'));
   // nur Orte, die schon offen sind, kommen als "nächster Schritt" in Frage
   const next = here || order.find(([pl]) => placeOpen(pl)) || order[0];
+  hintKey.elsewhere = here ? null : next[0];
   return next[1];
 }
 async function showHint() {
@@ -2146,7 +2155,10 @@ async function showHint() {
   const lv = state.hintLvl[key] || 0;
   const list = L('hints.' + key, ['Schau dich gut um. Was glitzert, kannst du antippen.']);
   state.hintLvl[key] = lv + 1; saveState();
-  await dialog([list[Math.min(lv, list.length - 1)]]);
+  const lines = [list[Math.min(lv, list.length - 1)]];
+  // Der nächste Schritt liegt an einem anderen Ort: sag dazu, wo
+  if (hintKey.elsewhere && hintKey.elsewhere !== state.place) lines.unshift('Hier ist gerade alles erledigt. Weiter geht es über die Reisekarte: ' + placeName(hintKey.elsewhere).split(',')[0] + '.');
+  await dialog(lines);
 }
 
 function placeOpen(p) {
@@ -2857,7 +2869,7 @@ BUILD.hof = (R) => {
         setFlag('lene_schluessel'); addItem('autoschluessel');
       }
     },
-    useAny: async () => { Sound.buzz(); lene.hop(); await dialog(['Lene: Nö. Honig!']); }
+    useAny: async () => { lene.hop(); if (flag('lene_schluessel')) { await dialog(['Lene: Mama lieb!']); return; } Sound.buzz(); await dialog(['Lene: Nö. Honig!']); }
   });
   hot('scheune', barn, { hy: 2.2, r: 1.8, sy: 3.9, reach: 3.4, minor: true });
   hot('werkbank', bench, {
@@ -2903,7 +2915,7 @@ BUILD.hof = (R) => {
 /* ---------- Ort 2: InVita ---------- */
 BUILD.invita = (R) => {
   setSky('#d3ebe6', '#fff3e6'); setMood('innen');
-  makeIsland(R, 9.2, 0xcfe9d9, 0xd8bfa8, { rim: 0xbfe0cc });
+  makeIsland(R, 9.2, 0xcfe9d9, 0xd8bfa8, { rim: 0xbfe0cc, deco: 'none' });
   addClouds(R, 0xffffff, 3);
   mk(G.rboxS, 0xcfa074, { y: 0.03, sx: 11.6, sy: 0.12, sz: 11.6, cast: false, recv: true }, R);
   for (let i = 0; i < 10; i++) mk(G.box, 0xb98a5e, { x: -5.2 + i * 1.16, y: 0.095, sx: 0.03, sy: 0.01, sz: 11.4, cast: false, recv: true }, R);
@@ -3197,7 +3209,7 @@ BUILD.berge = (R, opts = {}) => {
   else { addCollider(9.0, 1.4, 0.8); addCollider(9.6, 0.2, 0.7); }
   // Bäume
   [[-8.6, -2.8], [-9.4, 2.6], [-7.2, 5.6], [9.4, -4.0], [2.6, -5.6], [-3.4, -4.6], [0.6, 8.6], [-3.6, 8.2]].forEach(([x, z], i) => fir(R, x, z, 0.8 + (i % 3) * 0.2, i % 2 ? 0x5fae86 : 0x4f9c78));
-  [[1.8, -3.6, 0xf39a4a], [-8.2, 0.2, 0xf2c14e], [1.8, 6.4, 0xe8604c], [-6.0, 6.8, 0xf39a4a]].forEach(([x, z, col]) => tree(R, x, z, 0.9, col, 0x8f6a4e));
+  [[1.8, -3.6, 0xf39a4a, 0.9], [-8.2, 0.2, 0xf2c14e, 0.9], [-2.8, 8.0, 0xe8604c, 0.75], [-6.0, 6.8, 0xf39a4a, 0.9]].forEach(([x, z, col, sc]) => tree(R, x, z, sc, col, 0x8f6a4e));
   flowers(R, 50, 10.5, [0xffffff, 0xc9b6f2, 0xffe08a], [[-3.6, 0.6, 3.6], [4.6, 4.4, 2.2], [7.4, -3.5, 3]], 0);
 
   // ---------- Hotspots ----------
@@ -3487,7 +3499,9 @@ async function goPlace(id, opts = {}) {
   await fadeOut();
   $('title').classList.add('hidden');
   game.mode = 'level';
-  const cfg = await loadWorld(id, opts);
+  let cfg;
+  try { cfg = await loadWorld(id, opts); }
+  catch (e) { console.error('Ort konnte nicht geladen werden:', id, e); if (id !== 'hof') return goPlace('hof'); throw e; }
   state.place = id; saveState();
   try { window.MUSIC && window.MUSIC.play(cfg.music || id); } catch (e) {}
   $('hud').classList.remove('hidden'); $('inv').classList.remove('hidden');
@@ -3500,7 +3514,7 @@ async function goPlace(id, opts = {}) {
   if (opts.intro) await dialog(L('intro'));
   if (first && id !== 'gipfel') await dialog(L(`places.${id}.enter`));
   if (cfg.onEnter) await cfg.onEnter();
-  if (first && id === 'hof' && !state.seen.tapHint) { state.seen.tapHint = true; toast('Tippe auf den Boden oder zieh mit dem Finger, um zu laufen. Was glitzert, kannst du antippen. Gegenstände unten antippen, dann benutzen.', 5200); }
+  if (first && id === 'hof' && !state.seen.tapHint) { state.seen.tapHint = true; await dialog(['Tippe auf den Boden, dann läuft Julia dorthin. Du kannst auch den Finger ziehen.', 'Was glitzert, kannst du antippen.', 'Kommst du mal nicht weiter, tippe oben auf das Fragezeichen.']); }
   game.input = true; saveState();
 }
 
@@ -3514,17 +3528,21 @@ async function finale() {
   overlay(`<div class="polaroid" style="margin-bottom:150px"><img src="img/sofa.jpg" alt=""><div class="cap">♥</div></div>`);
   await dialog(L('outro'));
   closeOverlay();
-  state.done = true; saveState();
+  state.done = true; saveState(true);
   showEnd();
 }
 function showEnd() {
   $('hud').classList.add('hidden'); $('inv').classList.add('hidden'); $('useHint').classList.add('hidden');
   burst('rain', 30); clearInterval(rainTimer); rainTimer = setInterval(() => burst('rain', 4), 900);
   overlay(`<div class="endcard"><h2>Frohe Weihnachten</h2><p>und alles Liebe zum 27.12. ♥</p>
-    <div class="row"><button class="bigbtn" id="eV">Gutschein ansehen</button><button class="softbtn" id="eA">Fotoalbum</button><button class="softbtn" id="eR">Nochmal spielen</button></div></div>`);
+    <div class="row"><button class="bigbtn" id="eV">Gutschein ansehen</button><button class="softbtn" id="eA">Fotoalbum</button><button class="softbtn" id="eH">Herzbuch</button><button class="softbtn" id="eW">Weiter erkunden</button><button class="softbtn" id="eR">Nochmal spielen</button></div></div>`);
+  $('eH').onclick = async () => { Sound.tap(); clearInterval(rainTimer); await openHearts(); showEnd(); };
+  $('eW').onclick = async () => { Sound.tap(); clearInterval(rainTimer); closeOverlay(); await goPlace('hof'); toast('Alles bleibt offen: fehlende Herzbriefe und goldene Bienen kannst du in Ruhe noch suchen.', 5200); };
   $('eV').onclick = async () => { Sound.tap(); clearInterval(rainTimer); await showVoucher(true); showEnd(); };
   $('eA').onclick = async () => { Sound.tap(); clearInterval(rainTimer); await openAlbum(); showEnd(); };
-  $('eR').onclick = () => { Sound.tap(); clearInterval(rainTimer); closeOverlay(); newGame(); };
+  $('eR').onclick = async () => { Sound.tap();
+    if (E.menuConfirm) { clearInterval(rainTimer); const ok = await E.menuConfirm('Nochmal von vorn?', 'Dein jetziger Stand geht nicht verloren. Er liegt danach unter „Laden“ als letzter Stand.', 'Neu starten'); if (!ok) { showEnd(); return; } try { E.backupAuto(); } catch (e) {} }
+    clearInterval(rainTimer); closeOverlay(); newGame(); };
 }
 
 async function newGame() {
@@ -3585,7 +3603,7 @@ function frame() {
   updateFollowers(dt);
   updateLooks();
   ALLCHARS.forEach(c => { if (c.group.parent) c.update(dt, t); });
-  for (let i = game.updaters.length - 1; i >= 0; i--) { const u = game.updaters[i]; if (u) u(dt, t); }
+  for (let i = game.updaters.length - 1; i >= 0; i--) { const u = game.updaters[i]; if (!u) continue; try { u(dt, t); } catch (e) { console.error('Updater entfernt:', e); game.updaters.splice(i, 1); } }
   updateInteractables(dt, t);
   updateMarker(dt);
   if (game.input && !dialogOpen && !busy) { game.progressIdle += dt; if (game.progressIdle > 45) $('bHint').classList.add('wiggle'); }
@@ -3641,7 +3659,7 @@ function openHearts() {
   return new Promise(res => {
     const all = Object.keys(T('hearts', {}));
     overlay(`<div class="panel" style="max-width:460px"><h3>Herzbuch</h3>
-      <p style="margin:0 0 10px;font-size:14px;color:#7c6a77">${state.hearts.length} von ${all.length} Herzbriefen gefunden. Tippe einen an, um ihn nochmal zu lesen.${E.beeCount && E.beeCount() ? ` <span style="white-space:nowrap;color:#9a6a12;font-weight:600">Goldene Bienen: ${E.beeCount()} von ${E.BEE_TOTAL}.</span>` : ''}</p>
+      <p style="margin:0 0 10px;font-size:14px;color:#7c6a77">${state.hearts.length} von ${all.length} Herzbriefen gefunden. Tippe einen an, um ihn nochmal zu lesen.${E.beeCount && E.beeCount() ? ` <span style="white-space:nowrap;color:#9a6a12;font-weight:600">Goldene Bienen: ${E.beeCount()} von ${E.BEE_TOTAL}.</span>` : ''}${E.beeMissing && E.beeCount() >= 3 && E.beeMissing().length ? ` <span style="display:block;margin-top:4px;font-size:12.5px;color:#9a6a12">Hier summt noch eine: ${E.beeMissing().map(p => placeName(p)).join(', ')}.</span>` : ''}</p>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${all.map(id => { const got = state.hearts.includes(id); return `<button class="hb" data-id="${id}" ${got ? '' : 'disabled'} style="aspect-ratio:1;border-radius:14px;font-size:26px;background:${got ? '#ffe3ef' : '#efe9ec'};color:${got ? '#e0648f' : '#cfc6cb'}">♥</button>`; }).join('')}</div>
       <button class="softbtn ov-btn" id="hbClose">Zurück</button></div>`);
     $('hbClose').onclick = () => { Sound.tap(); closeOverlay(); res(); };
@@ -3676,17 +3694,28 @@ const E = window.E = {
   goPlace, travel, placeOpen, loadWorld, newGame, continueGame, showTitle, freshState, setState: (s) => { state = Object.assign(freshState(), JSON.parse(JSON.stringify(s))); saveState(); }, withBusy, addHeart, openHearts, mini, registerPlace, extendPlace, mergeStory,
   get busy() { return busy || dialogOpen; }, get elapsed() { return elapsed; }
 };
+const BUILD_V = '?v=' + (window.BUILD_V || '1');
+const badMods = [];
 for (const f of (window.EXT_MODULES || [])) {
-  try { const m = await import('./' + f); if (m.default) await m.default(E); }
-  catch (e) { console.error('Erweiterung fehlgeschlagen:', f, e); }
+  try { const m = await import('./' + f + BUILD_V); if (m.default) await m.default(E); }
+  catch (e) { console.error('Erweiterung fehlgeschlagen:', f, e); badMods.push(f); }
 }
+// Fehlt ein Teil (Funkloch beim Laden), einmal neu laden statt still ohne ihn zu starten
+try { if (badMods.length && !sessionStorage.getItem('jj-reload')) { sessionStorage.setItem('jj-reload', '1'); location.reload(); await new Promise(() => {}); } else if (!badMods.length) sessionStorage.removeItem('jj-reload'); } catch (e) {}
+canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); const tm = setTimeout(() => location.reload(), 4000); canvas.addEventListener('webglcontextrestored', () => clearTimeout(tm), { once: true }); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+// Ton nach App-Wechsel oder Sperre wieder aufwecken (iOS zählt nur touchend/click sicher als Geste)
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { try { Sound.init(); } catch (e) {} }, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { Sound.ctx && Sound.ctx.resume(); } catch (e) {} } });
 
 /* Start */
 resize();
 frame();
 window.__gameReady = true;
 setTimeout(() => $('loading').classList.add('gone'), 250);
-const hash = (location.hash || '').replace('#', '');
+// Sprungmarken für Tests setzen den Spielstand zurück: nur lokal oder mit ?dev, damit auf Julias Gerät nichts überschrieben wird
+const DEV_OK = /^(localhost|127\.)/.test(location.hostname) || new URLSearchParams(location.search).has('dev');
+const hash = DEV_OK ? (location.hash || '').replace('#', '') : '';
 const mh = /^ort-([a-z0-9-]+)$/.exec(hash);
 if (EXT.debug[hash]) {
   state = freshState(); state.prologDone = true; game.mode = 'level';

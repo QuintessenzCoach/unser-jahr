@@ -20,7 +20,7 @@ const CSS = `
  box-shadow:0 3px 0 #c24f78,0 8px 16px rgba(200,80,130,.25);white-space:nowrap}
 .mg-chip{background:rgba(255,255,255,.9);border-radius:15px;padding:4px 11px 5px;box-shadow:0 4px 14px rgba(120,60,90,.13);text-align:center;
  min-width:58px;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
-.mg-chip small{display:block;font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#7c6a77}
+.mg-chip small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#7c6a77}
 .mg-chip b{display:block;font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
 .mg-chip canvas{display:block;margin:1px auto 0}
 .mg-chip.bump{transform:scale(1.18)}
@@ -295,8 +295,8 @@ async function play(name, opts) {
       }
       fails++; snd(S, 'buzz');
       const btns = [['Nochmal', 'retry']];
-      if (fails >= 2 && !easy) btns.push(['Etwas leichter, bitte', 'easy', 'mg-soft']);
-      if (fails >= 3) btns.push(['Überspringen', 'skip', 'mg-ghost']);
+      if (fails >= 1 && !easy) btns.push(['Etwas leichter, bitte', 'easy', 'mg-soft']);
+      if (fails >= 2) btns.push(['Überspringen', 'skip', 'mg-ghost']);
       const c = await card(root, { icon: G.loseIcon || '🙈', title: T.loseTitle || 'Knapp daneben!', text: (r.msg ? r.msg + ' ' : '') + T.lose, btns }, S);
       if (c === 'easy') easy = true;
       if (c === 'skip') { result = { ok: true, skipped: true }; break; }
@@ -565,7 +565,7 @@ const catchGame = {
     A.sess.on(V.cv, 'pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) setT(e); });
     const keys = {}; A.sess.on(window, 'keydown', e => { keys[e.key] = 1; }); A.sess.on(window, 'keyup', e => { keys[e.key] = 0; });
     const line = (n) => { if (said[n]) return; said[n] = 1; A.toast(n); };
-    const JUNKTALK = { stein: 'Kimi: Bauklötze sind keine Croutons!', socke: 'Ella: Hey, das ist meine Socke!', stiefel: 'Max: Mein Gummistiefel! Der ist nicht zum Kochen!', ball: 'Phil: Mein Ball! Nicht umrühren!' };
+    const JUNKTALK = { stein: 'Kimi: Bauklötze sind keine Croutons!', socke: 'Ella: Hey, das ist meine Socke!', stiefel: 'David: Das ist Phils Gummistiefel! Der ist nicht zum Kochen!', ball: 'Phil: Ball! Meins!' };
     A.sess.loop(dt => {
       t += dt; const W = V.W, H = V.H, pw = potW(), ry = rimY();
       if (keys.ArrowLeft) tgt = clamp(tgt - 520 * dt, pw / 2, W - pw / 2); if (keys.ArrowRight) tgt = clamp(tgt + 520 * dt, pw / 2, W - pw / 2);
@@ -593,7 +593,7 @@ const catchGame = {
             P.text(pick(['+1', 'Lecker!', 'Mjam!', '+1']), it.x, ry - 30, { size: 20, col: '#e0648f' });
             if (caught === Math.round(goal * .25)) line('Ella: Darf ich gleich umrühren?');
             if (caught === Math.round(goal * .5)) line('David: Riecht schon richtig nach Sonntag!');
-            if (caught === Math.round(goal * .8)) line('Phil: Ist das etwa Petersilie? Igitt.');
+            if (caught === Math.round(goal * .8)) line('Kimi: Phil hat die Petersilie entdeckt. Er ist skeptisch.');
             if (caught >= goal) { A.end(true, caught); P.burst(potX, ry, 40, { sh: 'h', sp: 260, up: 200, r: 5 }); }
             items.splice(i, 1); continue;
           }
@@ -697,7 +697,7 @@ const rhythm = {
   icon: '🪩', winIcon: '🎉', dbg: 88,
   texts: {
     title: 'Boogie in der Scheune',
-    intro: 'April, dein 40., die Scheune bebt! Tipp auf die Spur, wenn Herz oder Schuh die leuchtende Linie berührt. Ab 60 Prozent Treffern tanzt die ganze Scheune mit.',
+    intro: 'April, der große 40. von Jannis, die Scheune bebt! Tipp auf die Spur, wenn Herz oder Schuh die leuchtende Linie berührt. Ab 60 Prozent Treffern tanzt die ganze Scheune mit.',
     win: s => `${s} Prozent im Takt! Die Scheune tobt, Jannis ist leicht außer Atem und du siehst mit 40 einfach umwerfend aus.`,
     lose: 'Die Band spielt die Nummer gern nochmal. Einfach locker in den Knien bleiben!'
   },
@@ -708,8 +708,10 @@ const rhythm = {
     const S = A.S, ctx = S?.ctx; let lat = 0;
     try { lat = ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0; } catch (e) { }
     const lead = 1.6, p0 = performance.now() + lead * 1000;
-    if (ctx && S.master) boogieMusic(S, A.sess, ctx.currentTime + lead);
-    const now = () => (performance.now() - p0) / 1000 - lat;
+    const a0 = ctx ? ctx.currentTime + lead : 0;
+    if (ctx && S.master) boogieMusic(S, A.sess, a0);
+    // Bild folgt der Uhr des Tons, damit nach einer Unterbrechung nichts auseinanderläuft
+    const now = () => (ctx && S.master && ctx.state === 'running') ? (ctx.currentTime - a0 - lat) : (performance.now() - p0) / 1000 - lat;
     let lay = {}, bg = null;
     const V = mkCanvas(A.sess, A.stage, (V) => {
       const W = V.W, H = V.H, lw = Math.min(W * .3, 120), top = H * .34, hit = H - Math.max(96, H * .15);
@@ -973,7 +975,7 @@ const parking = {
   texts: {
     title: 'Volvo ausparken',
     intro: 'Büdesheim, Hakimas Einfahrt. Alle haben kreuz und quer geparkt! Schieb die Fahrzeuge in Fahrtrichtung, bis der blaue Volvo rechts durch die Ausfahrt passt.',
-    win: 'Freie Fahrt! Hakima kommt pünktlich zum Termin und Daniel tut so, als hätte er nie quer geparkt.',
+    win: 'Freie Fahrt! Der Volvo ist draußen, und Daniel tut so, als hätte er nie quer geparkt.',
     lose: 'Probier es nochmal, die Einfahrt läuft nicht weg.'
   },
   run(A) {

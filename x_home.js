@@ -690,7 +690,7 @@ export default function install(E) {
       bounds: { rect: [-5.1, 5.3, -3.2, 4.7] }, camDist: 16, camCenter: [0, -0.6],
       bannerSmall: 'Heiligabend, früh am Morgen',
       onEnter: async () => {
-        if (!E.state.seen.tapHint) { E.state.seen.tapHint = true; E.saveState(); E.toast('Tippe auf den Boden oder zieh mit dem Finger, um zu laufen. Was glitzert, kannst du antippen. Gegenstände unten antippen, dann benutzen.', 5600); }
+        if (!E.state.seen.tapHint) { E.state.seen.tapHint = true; E.saveState(); await E.dialog(['Tippe auf den Boden, dann läuft Julia dorthin. Du kannst auch den Finger ziehen.', 'Was glitzert, kannst du antippen.', 'Kommst du mal nicht weiter, tippe oben auf das Fragezeichen.']); }
       }
     };
   }

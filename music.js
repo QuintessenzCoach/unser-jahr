@@ -1244,7 +1244,7 @@
     return this.player;
   };
   Engine.prototype.stopMusic = function () { if (this.player) { this.player.fadeOut(0.3); this.player = null; } };
-  Engine.prototype.tick = function () { if (this.player) this.player.schedule(this.ctx.currentTime + 0.3); };
+  Engine.prototype.tick = function () { if (this.player) this.player.schedule(this.ctx.currentTime + 0.7); };
   // Zonen, die ein Stück im ersten Durchlauf braucht (für das Vorberechnen ohne Ruckler)
   Engine.prototype.needs = function (id) {
     var piece = PIECES[id] || PIECES['default'], seq = new Seq(piece, 1), set = {}, out = [], self = this;
@@ -1301,11 +1301,12 @@
   Engine.prototype.sfxTrack = function (name) {
     return this.sfxTracks[name] || (this.sfxTracks[name] = this.makeTrack(SFX_TRACKS[name], this.sfxBus, this.sfxSend, null));
   };
-  Engine.prototype.stinger = function (name, at) {
+  Engine.prototype.stinger = function (name, at, shift) {
     var S = STINGERS[name], self = this;
     if (!S) return 0;
-    var t0 = (at === undefined ? this.ctx.currentTime : at) + 0.03;
-    S.notes.forEach(function (n) { self.playNote(self.sfxTrack(n[0]), n[1], t0 + n[2], n[3], n[4]); });
+    var t0 = (at === undefined ? this.ctx.currentTime : at) + 0.03, sh = shift | 0;
+    // Fanfaren stehen in D-Dur: sh verschiebt sie in die Tonart des laufenden Stücks (Schlagwerk bleibt)
+    S.notes.forEach(function (n) { self.playNote(self.sfxTrack(n[0]), (n[0] === 'tri' || n[0] === 'timp') ? n[1] : n[1] + sh, t0 + n[2], n[3], n[4]); });
     return S.dur;
   };
   Engine.prototype.flute = function (at) {
@@ -1320,6 +1321,7 @@
   var AC = window.AudioContext || window.webkitAudioContext;
   var savedMute = false;
   try { savedMute = !!(JSON.parse(localStorage.getItem('julias-jahr-v3')) || {}).muted; } catch (e) {}   // Spielstand: Ton aus?
+  var stingT = 0;
   var eng = null, ctx = null, wanted = null, current = null, muted = savedMute, duckV = 1, light = 0, timer = null, prepSeq = 0, hidden = false, fluteBusy = false;
 
   function running() { return ctx && ctx.state === 'running'; }
@@ -1410,7 +1412,12 @@
     stinger: function (name) {
       if (!STINGERS[name]) return;
       if (!eng || !running() || muted) return;
-      try { eng.stinger(name); } catch (e) { console.error('MUSIC', e); }
+      try {
+        var pc = current && PIECES[current], sh = pc ? (((pc.tr - 2 + 6) % 12 + 12) % 12 - 6) : 0;
+        var dur = eng.stinger(name, undefined, sh) || 1.5;
+        // Musik kurz zurücknehmen, damit die Fanfare frei steht
+        if (!fluteBusy) { eng.fluteDuck = 0.45; eng.applyMusicGain(0.08); clearTimeout(stingT); stingT = setTimeout(function () { if (eng && !fluteBusy) { eng.fluteDuck = 1; eng.applyMusicGain(0.6); } }, dur * 1000); }
+      } catch (e) { console.error('MUSIC', e); }
     },
     flute: function () {
       var dur = FLUTE.dur;

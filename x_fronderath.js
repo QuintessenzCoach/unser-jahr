@@ -201,7 +201,7 @@ export default function install(E) {
       h_boogie: { title: 'Wie du tanzt', text: 'Du tanzt, wie du lebst: mit vollem Einsatz und einem Lachen, das den ganzen Raum mitnimmt. Beim Boogie führe ich. Angeblich. In Wahrheit folge ich dir seit dem ersten Abend, und zwar überallhin.' },
       h_fitness: { title: 'Wie stark du bist', text: 'Stark bist du nicht nur an der Kraftstation. Du trägst jeden Tag so viel und siehst dabei auch noch umwerfend aus. Ich trainiere am liebsten, wenn du im Raum bist. Rate mal, warum.' },
       h_sonntag: { title: 'Dein langer Tisch', text: 'Wo du bist, wird der Tisch länger. Du machst aus Nachbarn Freunde und aus einem Sonntag ein kleines Fest. Bei dir ist immer noch ein Platz frei. Ich sitze am liebsten auf dem neben dir.' },
-      h_nachbarn: { title: 'Wie du mit Kindern bist', text: 'Du gehst in die Hocke, wenn ein Kind dir etwas erzählt. Jedes Mal. Du nimmst die Kleinen so ernst wie die Großen. Genau deshalb wollen immer alle neben dir sitzen. Ich übrigens auch.' }
+      h_nachbarn: { title: 'Wie du mit Kindern bist', text: 'Du gehst in die Hocke, wenn ein Kind dir etwas erzählt. Jedes Mal. Du nimmst die Kleinen so ernst wie die Großen. Genau deshalb kommen sie mit allem zuerst zu dir gerannt. Ich übrigens auch.' }
     },
     photoCaptions: {
       fit1: 'Lotti testet, ob Papas Geschenk etwas taugt. Urteil: geht so. Es fehlt eine Rutsche.',
@@ -1122,6 +1122,7 @@ export default function install(E) {
 
       async function maxTrade(item) {
         if (item) E.removeItem(item);
+        E.removeItem('leckerli');
         setFlag('nb_max_ok'); setFlag('nb_max_gesehen'); dogDo(max, 'bark'); dogDo(max, 'wag'); dogDo(max, 'sit', false); E.Sound.success();
         await scene('nb_max_tausch'); upd(); E.addItem('moehren');
       }

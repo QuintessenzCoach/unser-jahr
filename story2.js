@@ -62,8 +62,8 @@ window.STORY2 = {
       headline: "Es hat gefunkt!",
       lines: [
         "Julia und Jannis mögen sich gegenseitig.",
-        "Jannis: Du hast den skinny Typen nach rechts gewischt. Bis heute die beste Entscheidung, die je ein Daumen getroffen hat.",
-        "Jannis: Und ja, inzwischen ist ein bisschen mehr von mir da. Das nennt man Familienglück, Schatz."
+        "Jannis: Du hast den kuscheligen Typen mit der Brille nach rechts gewischt. Bis heute die beste Entscheidung, die je ein Daumen getroffen hat.",
+        "Jannis: Und ja, inzwischen ist deutlich weniger von mir da. Skinny, sagt man heute. Du kennst noch das Original, Schatz."
       ]
     },
     transition: "Ein paar Jahre, zwei Töchter und einen Bauernhof später …"
@@ -111,7 +111,7 @@ window.STORY2 = {
         jannis: "Jannis im Imkeranzug. Mitten im Winter. Er sagt, er schaut nur kurz nach den Mädels. Das sagt er seit einer Stunde.",
         lotti: "Lotti mit Wintermütze und roten Wangen. Sie sieht aus, als wüsste sie mehr, als sie verraten darf.",
         lene: "Lene sitzt auf dem Schlitten und hat eine Hand ganz fest in der Jackentasche. Verdächtig.",
-        scheune: "Die Scheune. Das Tor steht offen. Drinnen Jannis' Werkbank, also ein Ort voller Projekte, die alle fast fertig sind.",
+        scheune: "Die Scheune. Das Tor steht offen. Davor Jannis' Werkbank, also ein Ort voller Projekte, die alle fast fertig sind.",
         werkbank: "Die Werkbank. Schrauben, Kabel, ein halber Bienenrahmen und irgendwas, das Jannis Prototyp nennt.",
         kueche: "Das Küchenfenster. Drinnen die Schublade, in der alles landet, was keinen eigenen Platz hat.",
         auto: "Das Familienauto. Zündschloss leer, Schlüssel weg. Irgendwer in dieser Familie weiß, wo er ist.",
@@ -329,7 +329,7 @@ window.STORY2 = {
       },
       smoker_wo: {
         lines: [
-          "Jannis: Auf der Werkbank in der Scheune. Und Feuer gibt es in der Küchenschublade. Irgendwo zwischen Gummibändern und Batterien."
+          "Jannis: Auf der Werkbank vor der Scheune. Und Feuer gibt es am Küchenfenster. Irgendwo zwischen Gummibändern und Batterien."
         ],
         options: [
           { text: "Alles klar, bin gleich zurück.", next: "end" },
@@ -339,7 +339,7 @@ window.STORY2 = {
       grenzsprenger: {
         lines: [
           "Jannis: Grenzen sprengen ja, Bienenstiche sammeln nein. Ich bin mutig, aber nicht doof.",
-          "Jannis: Der Smoker liegt auf der Werkbank in der Scheune. Streichhölzer sind in der Küchenschublade."
+          "Jannis: Der Smoker liegt auf der Werkbank vor der Scheune. Streichhölzer liegen am Küchenfenster."
         ],
         options: [
           { text: "Feigling. Aber ein süßer.", next: "end" }
@@ -367,7 +367,7 @@ window.STORY2 = {
       anzug: {
         lines: ["Jannis: Ich schau nach den Bienen. Und nein, der Anzug macht nicht dick. So skinny wie heute war ich damals auf Tinder noch lange nicht."],
         options: [
-          { text: "Den skinny Typen hab ich auch nach rechts gewischt.", next: "rechts" },
+          { text: "Den kuscheligen Typen hab ich aber auch nach rechts gewischt.", next: "rechts" },
           { text: "Du siehst aus wie ein Astronaut.", next: "astronaut" }
         ]
       },
@@ -385,7 +385,7 @@ window.STORY2 = {
       },
       tinder: {
         lines: [
-          "Jannis: Ich hatte ein Profil, auf dem ich aussah wie ein Fahrradständer mit Brille. Und du hast trotzdem nach rechts gewischt.",
+          "Jannis: Ich hatte ein Profil, auf dem ich aussah wie ein Teddybär mit Brille. Und du hast trotzdem nach rechts gewischt.",
           "Jannis: Ich sag immer: Andere haben im Lotto gewonnen. Ich hab bei Tinder gewonnen."
         ],
         options: [
@@ -662,14 +662,14 @@ window.STORY2 = {
       ],
       right: [
         "Eine 1, ins Feld gemäht, mit einem Herz drumherum. Ziemlich viel Aufwand für eine Ziffer. Typisch.",
-        "Und im Fernrohr klemmen vier Polaroids von unserem Urlaub. Die kommen ins Album."
+        "Und im Fernrohr klemmen vier Polaroids von eurem Urlaub. Die kommen ins Album."
       ]
     },
     gondel_runter: [
       "Die Gondel schaukelt wieder runter. Diesmal genießt du die Aussicht ganz in Ruhe, denn keiner neben dir hält sich verkrampft fest.",
       "Unten warten die Rehe und kauen noch immer. Resi winkt von der Terrasse."
     ],
-    markt_gesperrt: "Geduld, Frau Perfektionistin. Erst den Rest.",
+    markt_gesperrt: "Noch nicht, mein Herz. Erst den Rest.",
     quiz: {
       intro: [
         "Herr Klaus: So. Vier Fragen. Ich hab sie mir vom Herrn mit der Brille diktieren lassen. Konzentration, bitte!"
@@ -687,7 +687,7 @@ window.STORY2 = {
           options: ["Einen Bodybuilder mit Proteinshake", "Den kuscheligen Ingenieur mit Brille", "Einen Angler mit Zander", "Einen DJ mit sehr lauten Hobbys"],
           correct: 1,
           wrong: "Herr Klaus: Oh, oh. Wenn er das hört. Nochmal, und diesmal mit Herz.",
-          right: "Herr Klaus: Richtig! Er hat gesagt, ich soll erwähnen, dass er inzwischen deutlich mehr skinny ist. Hiermit erwähnt."
+          right: "Herr Klaus: Richtig! Er hat gesagt, ich soll erwähnen, dass er inzwischen deutlich schlanker ist. Skinny, sagt er. Hiermit erwähnt."
         },
         {
           q: "Wie heißt deine Praxis im InVita?",
@@ -737,7 +737,7 @@ window.STORY2 = {
     ],
     smoker: [
       "Jannis braucht etwas, damit die Bienen ruhig bleiben. Und das muss brennen.",
-      "Hol den Smoker von der Werkbank in der Scheune und die Streichhölzer aus der Küche. Kombinier beides im Inventar."
+      "Hol den Smoker von der Werkbank vor der Scheune und die Streichhölzer am Küchenfenster. Kombinier beides im Inventar."
     ],
     honig: [
       "Lene will was Süßes. Und auf diesem Hof gibt es etwas sehr Süßes, wenn man die Bienen fragt.",
@@ -804,7 +804,7 @@ window.STORY2 = {
 
   outro: [
     "Jannis: Das war unser 2026. Ziemlich voll, ziemlich wild und ziemlich schön, und das liegt vor allem an dir.",
-    "Jannis: Und alles fing mit einem Daumen an, der den skinny Typen nach rechts gewischt hat. Danke dafür, jeden Tag.",
+    "Jannis: Und alles fing mit einem Daumen an, der den kuscheligen Typen nach rechts gewischt hat. Danke dafür, jeden Tag.",
     "Lotti: Frohe Weihnachten, Mama! Und alles Gute zum Geburtstag schon mal!",
     "Lene: Mama lieb!",
     "Jannis: Ich liebe dich. Und jetzt such dir einen Termin aus, die Sauna wartet."

@@ -748,7 +748,8 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     gfx.rendererName = name;
     gfx.software = /swiftshader|llvmpipe|software|basic render/i.test(name);
   } catch (e) {}
-  const qp = new URLSearchParams(location.search).get('q');
+  let qp = new URLSearchParams(location.search).get('q');
+  try { qp = qp || localStorage.getItem('jj-q'); } catch (e) {}
   if (QUALITY[qp]) { gfx.quality = qp; gfx.auto = false; }
   else if (gfx.software) { gfx.quality = 'mid'; gfx.auto = false; }
   applyMood();

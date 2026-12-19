@@ -78,7 +78,7 @@ export default function install(E) {
     const hs = E.hot(hid, g, {
       hy: 0.5, r: 0.75, sy: 1.5, reach: 2.1, fallbackDesc: [], repeatDesc: false,
       act: async () => {
-        if (open()) { await E.dialog([o.emptyText || 'Die Truhe ist leer. Was drin war, trägst du längst bei dir.']); return; }
+        if (open()) { if (o.heart && !E.state.hearts.includes(o.heart)) { await E.addHeart(o.heart); return; } await E.dialog([o.emptyText || 'Die Truhe ist leer. Was drin war, trägst du längst bei dir.']); return; }
         const why = o.locked && o.locked(); if (why) { E.Sound.buzz(); await E.tween(0.35, k => { g.rotation.z = Math.sin(k * Math.PI * 4) * 0.05 * (1 - k); }); await E.dialog([why]); return; }
         E.setFlag(key); g.scale.set(1, 1, 1);
         try { window.MUSIC && window.MUSIC.stinger && window.MUSIC.stinger('chest'); } catch (e) {}

@@ -30,10 +30,10 @@ export default function install(E) {
       #tMenu .softbtn { padding: 11px 6px; font-size: 15px; }
       .mrow { display: flex; flex-direction: column; gap: 8px; width: 100%; }
       .mslot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 2px solid #f3c9d8; border-radius: 16px; padding: 10px 14px; font: inherit; color: #4a3b47; }
-      .mslot b { display: block; font-size: 16px; } .mslot span { display: block; font-size: 12.5px; color: #8a7482; margin-top: 2px; }
+      .mslot b { display: block; font-size: 16px; } .mslot span { display: block; font-size: 13.5px; color: #8a7482; margin-top: 2px; }
       .mslot i { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #e0648f; white-space: nowrap; }
       .mslot.empty { border-style: dashed; color: #9a8f98; } .mslot[disabled] { opacity: .55; }
-      .mnote { font-size: 13px; color: #8a7482; margin: 0; }
+      .mnote { font-size: 14px; color: #8a7482; margin: 0; }
       #otUi { position: fixed; inset: 0; z-index: 12; pointer-events: none; font-family: Fredoka, system-ui, sans-serif; }
       #otUi .bar { position: absolute; left: 0; right: 0; height: 7vh; background: #241d33; }
       #otUi .bar.t { top: 0; } #otUi .bar.b { bottom: 0; }
@@ -66,19 +66,20 @@ export default function install(E) {
   function slotPanel(mode) {
     return new Promise(res => {
       const all = readSlots();
-      const list = (mode === 'load' ? [['auto', 'Letzter Stand vor „Neues Spiel“']] : []).concat(SLOTS).filter(([k]) => mode === 'save' || k !== 'auto' || all.auto);
+      const list = (mode === 'load' ? [['auto', 'Letzter Stand davor']] : []).concat(SLOTS).filter(([k]) => mode === 'save' || k !== 'auto' || all.auto);
       const rows = list.map(([k, name]) => {
         const inf = slotInfo(all[k]);
         if (!inf) return `<button class="mslot empty" data-k="${k}" ${mode === 'load' ? 'disabled' : ''}><div><b>${esc(name)}</b><span>leer</span></div>${mode === 'save' ? '<i>Speichern</i>' : ''}</button>`;
         return `<button class="mslot" data-k="${k}"><div><b>${esc(name)} · ${esc(inf.place)}</b><span>${esc(inf.line)}</span></div><i>${mode === 'save' ? 'Überschreiben' : 'Laden'}</i></button>`;
       }).join('');
       const o = panel(`<h3>${mode === 'save' ? 'Spiel speichern' : 'Spiel laden'}</h3><div class="mrow">${rows}</div>
-        <p class="mnote">${mode === 'save' ? 'Das Spiel speichert nebenbei auch von allein. Die Plätze sind für Stände, die du behalten willst.' : 'Dein aktueller Stand wird beim Laden ersetzt.'}</p>
+        <p class="mnote">${mode === 'save' ? 'Das Spiel speichert nebenbei auch von allein. Die Plätze sind für Stände, die du behalten willst.' : 'Dein aktueller Stand wird beim Laden ersetzt. Er liegt danach hier als letzter Stand.'}</p>
         <button class="softbtn" id="sBack">Zurück</button>`);
       o.querySelectorAll('.mslot').forEach(b => b.onclick = () => { if (b.disabled) return; tap(); E.closeOverlay(); res(b.dataset.k); });
       o.querySelector('#sBack').onclick = () => { tap(); E.closeOverlay(); res(null); };
     });
   }
+  E.menuConfirm = confirmBox; E.backupAuto = () => writeSlot('auto', E.state);
   async function doSave() {
     const k = await slotPanel('save'); if (!k) return false;
     E.saveState();
@@ -89,6 +90,7 @@ export default function install(E) {
   async function doLoad() {
     const k = await slotPanel('load'); if (!k) return false;
     const s = readSlots()[k]; if (!s || !s.st) return false;
+    if (k !== 'auto' && E.state && E.state.prologDone) writeSlot('auto', E.state);   // der ersetzte Stand bleibt als „letzter Stand“ erhalten
     E.setState(s.st);
     $('title').classList.add('hidden');
     await E.continueGame();
@@ -135,12 +137,14 @@ export default function install(E) {
       <button class="bigbtn" id="pGo" style="font-size:19px;padding:13px 20px;animation:none">Weiter spielen</button>
       <button class="softbtn" id="pSave">Speichern</button><button class="softbtn" id="pLoad">Laden</button>
       <button class="softbtn" id="pTon">Ton: ${E.Sound.muted ? 'aus' : 'an'}</button>
+      <button class="softbtn" id="pGfx">Grafik: ${E.gfx.quality === 'low' ? 'einfach' : 'schön'}</button>
       <button class="softbtn" id="pTitle">Zum Startbildschirm</button></div>
-      <p class="mnote">Das Spiel speichert auch von allein, jedes Mal wenn etwas passiert.</p>`);
+      <p class="mnote">Das Spiel speichert auch von allein, jedes Mal wenn etwas passiert. Flimmert das Bild, hilft „Grafik: einfach“.</p>`);
     o.querySelector('#pGo').onclick = () => { tap(); close(); };
     o.querySelector('#pSave').onclick = async () => { tap(); E.closeOverlay(); await doSave(); E.game.input = prev; };
     o.querySelector('#pLoad').onclick = async () => { tap(); E.closeOverlay(); const ok = await doLoad(); if (!ok) E.game.input = prev; };
     o.querySelector('#pTon').onclick = () => { if (mute) mute.click(); o.querySelector('#pTon').textContent = 'Ton: ' + (E.Sound.muted ? 'aus' : 'an'); };
+    o.querySelector('#pGfx').onclick = () => { tap(); const low = E.gfx.quality !== 'low'; try { E.setQuality(low ? 'low' : 'high'); } catch (e) {} try { low ? localStorage.setItem('jj-q', 'low') : localStorage.removeItem('jj-q'); } catch (e) {} o.querySelector('#pGfx').textContent = 'Grafik: ' + (low ? 'einfach' : 'schön'); };
     o.querySelector('#pTitle').onclick = async () => { tap(); E.closeOverlay(); E.saveState(); await E.fadeOut(); await E.showTitle(); await E.fadeIn(); };
   }
 
