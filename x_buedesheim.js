@@ -23,7 +23,7 @@ export default function install(E) {
           'Vor dem Haus winkt Hakima mit beiden Armen. Im Vorgarten entsteht ein Schneemann. Und in der Einfahrt herrscht Stau.'
         ],
         desc: {
-          hakima: 'Hakima. Deine beste Freundin, Lottis Tante und die einzige Anwältin, die beim Umarmen fast die Rippen bricht.',
+          hakima: 'Hakima. Deine beste Freundin, Lottis Patentante und die einzige Anwältin, die beim Umarmen fast die Rippen bricht.',
           daniel: 'Daniel steht vor seinem Auto und klopft zum vierten Mal dieselbe Jackentasche ab. Sie ist immer noch leer.',
           amina: 'Amina klopft den Schneemann fest. Sehr sorgfältig. Man merkt, wessen Tochter sie ist.',
           rania: 'Rania hat Schnee an der Mütze, am Schal und im Gesicht. Sie leitet die Baustelle.',

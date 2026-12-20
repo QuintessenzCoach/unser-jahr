@@ -840,7 +840,7 @@ const clauses = {
   icon: '📜', winIcon: '✍️', dbg: 100,
   texts: {
     title: 'Vertrag prüfen',
-    intro: 'Tante Hakima hat einen Babysitter-Vertrag aufgesetzt. Amina und Rania haben heimlich mit Buntstift ergänzt. Tipp die unsinnigen Paragraphen an, um sie zu streichen.',
+    intro: 'Patentante Hakima hat einen Babysitter-Vertrag aufgesetzt. Amina und Rania haben heimlich mit Buntstift ergänzt. Tipp die unsinnigen Paragraphen an, um sie zu streichen.',
     win: 'Vertrag unterschrieben und wasserdicht. Hakima ist stolz auf dich. Amina und Rania verhandeln schon über einen Nachtrag.',
     lose: 'Hakima: „Wir fangen nochmal ganz von vorne an. Sorgfalt, Julia!“'
   },
