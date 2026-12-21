@@ -260,7 +260,7 @@ export default function install(E) {
     E.setSky('#3f437e', '#e9a9a4'); E.setMood('innen');
     E.makeIsland(R, 9.3, 0xf1f4fb, 0xb9967c, { rim: 0xffffff, rock: 0xb8aaa0 });
     E.particles(R, 110, 9.5, { h: 9, size: 0.14, tex: E.dotTex, colors: [0xffffff], speed: 0.5, drift: 0.3 });
-    const OAK = 0xcdb596, WALL = 0xd9d4c8, BLACK = 0x2b2a2c, WHITE = 0xf6f4ef, SOFA = 0xcfcdc8;
+    const OAK = 0xcdb596, WALL = 0xd9d4c8, BLACK = 0x2b2a2c, WHITE = 0xf6f4ef, SOFA = 0x9fa3ab;
     E.room(R, { w: 11.6, d: 9.6, floor: OAK, wall: WALL, wallH: 3.6 });
     for (let i = 0; i < 10; i++) mk(G.box, 0xb89f80, { y: 0.112, z: -4.3 + i * 0.95, sx: 11.4, sy: 0.005, sz: 0.02, nocast: true }, R);
     E.lightString(R, [[-5.6, 3.45, -4.62], [-1.9, 3.3, -4.62], [1.9, 3.45, -4.62], [5.7, 3.3, -4.62]], 8, [0xffd98a, 0xffe7b0, 0xffc46b], 0.36);
@@ -273,7 +273,7 @@ export default function install(E) {
     // graues Ecksofa, Tabletttisch, Teppich
     const sofa = grp(R, -4.0, 0, -3.0);
     mk(G.rbox, SOFA, { x: 0.4, y: 0.45, z: -0.9, sx: 3.6, sy: 0.5, sz: 1.2 }, sofa); mk(G.rbox, SOFA, { x: -0.85, y: 0.45, z: 0.75, sx: 1.2, sy: 0.5, sz: 2.2 }, sofa);
-    mk(G.rbox, 0xdddbd6, { x: 0.4, y: 0.95, z: -1.4, sx: 3.6, sy: 0.7, sz: 0.3 }, sofa); mk(G.rbox, 0xdddbd6, { x: -1.35, y: 0.95, z: 0.2, sx: 0.3, sy: 0.7, sz: 3.3 }, sofa);
+    mk(G.rbox, 0xb4b8bf, { x: 0.4, y: 0.95, z: -1.4, sx: 3.6, sy: 0.7, sz: 0.3 }, sofa); mk(G.rbox, 0xb4b8bf, { x: -1.35, y: 0.95, z: 0.2, sx: 0.3, sy: 0.7, sz: 3.3 }, sofa);
     mk(G.rboxS, 0xf0a8b8, { x: -0.7, y: 0.9, z: -0.8, sx: 0.5, sy: 0.42, sz: 0.16, ry: 0.7, rx: -0.3 }, sofa); mk(G.rboxS, 0xe3e1dc, { x: 1.4, y: 0.82, z: -1.0, sx: 0.6, sy: 0.2, sz: 0.36, ry: -0.2 }, sofa);
     mk(G.rboxS, 0xe9b3bd, { x: 0.3, y: 0.74, z: -0.8, sx: 0.9, sy: 0.08, sz: 0.7, ry: 0.3 }, sofa);
     mk(G.box, 0xc9b6b8, { x: 0.9, y: 0.125, z: 0.9, sx: 2.6, sy: 0.02, sz: 2.0, nocast: true, recv: true }, sofa);
@@ -300,7 +300,7 @@ export default function install(E) {
     // Glasfront mit schwarzer Lattenwand (rechts hinten), dahinter Terrasse im Schnee
     const gl = grp(R, 3.9, 0, -4.62);
     for (let i = 0; i < 16; i++) mk(G.box, i % 2 ? 0x232224 : BLACK, { x: -1.9 + i * 0.25, y: 1.75, sx: 0.22, sy: 3.4, sz: 0.12 }, gl);
-    mk(G.rboxS, WHITE, { y: 1.3, z: 0.06, sx: 2.6, sy: 2.5, sz: 0.1 }, gl); mk(G.plane, glow(0x9fb2dc), { y: 1.3, z: 0.12, sx: 2.4, sy: 2.3, nocast: true }, gl); mk(G.plane, glow(0xeef2fa), { y: 0.6, z: 0.122, sx: 2.4, sy: 0.9, nocast: true }, gl);
+    mk(G.rboxS, WHITE, { y: 1.3, z: 0.06, sx: 2.6, sy: 2.5, sz: 0.1 }, gl); mk(G.plane, glow(0x4f5a96), { y: 1.3, z: 0.12, sx: 2.4, sy: 2.3, nocast: true }, gl); mk(G.plane, glow(0xaeb8dc), { y: 0.6, z: 0.122, sx: 2.4, sy: 0.9, nocast: true }, gl);
     mk(G.box, WHITE, { y: 1.3, z: 0.13, sx: 0.08, sy: 2.3, sz: 0.03, nocast: true }, gl);
     [[-0.6, 0xffd98a], [0.5, 0xffc46b]].forEach(([x, c]) => mk(G.sphereLo, glow(c), { x, y: 1.15, z: 0.125, s: 0.06, nocast: true }, gl));
     // langer dunkler Esstisch mit Raclette, weiße Schalenstühle, Industrielampe
@@ -319,7 +319,7 @@ export default function install(E) {
     [[-1.6, 0xf4f2ec], [1.6, 0xf4f2ec]].forEach(([x, c]) => { mk(G.cyl, c, { x, y: 0.06, sx: 0.34, sy: 0.1, sz: 0.34 }, rac); [0, 1, 2, 3, 4, 5].forEach(i => mk(G.sphereLo, x < 0 ? 0xe9cf8a : [0xd9382f, 0x62b37a, 0xf2c94c][i % 3], { x: x + Math.cos(i) * 0.16, y: 0.13, z: Math.sin(i) * 0.16, s: 0.08 }, rac)); });
     [-1.4, 0, 1.4].forEach(x => [-0.52, 0.52].forEach(z => { mk(G.cyl, 0xffffff, { x, y: 0.01, z: z * 1.05, sx: 0.24, sy: 0.02, sz: 0.24 }, rac); }));
     const kLight = new THREE.PointLight(0xffb86a, 2.2, 9, 1.6); kLight.position.set(0, 1.4, 0); rac.add(kLight);
-    mk(G.cylLo, 0x55575c, { y: 2.6, sx: 0.015, sy: 1.9, sz: 0.015, nocast: true }, rac); mk(G.coneLo, 0x8b9a8c, { y: 1.55, sx: 0.5, sy: 0.4, sz: 0.5 }, rac); mk(G.coneLo, 0x8b9a8c, { y: 1.85, sx: 0.3, sy: 0.3, sz: 0.3 }, rac); mk(G.sphereLo, glow(0xffe2a8), { y: 1.4, s: 0.12, nocast: true }, rac);
+    mk(G.cylLo, 0x55575c, { y: 2.6, sx: 0.035, sy: 1.9, sz: 0.035, nocast: true }, rac); mk(G.coneLo, 0x3d3f45, { y: 1.55, sx: 0.5, sy: 0.4, sz: 0.5 }, rac); mk(G.coneLo, 0x3d3f45, { y: 1.85, sx: 0.3, sy: 0.3, sz: 0.3 }, rac); mk(G.sphereLo, glow(0xffe2a8), { y: 1.4, s: 0.12, nocast: true }, rac);
     E.onUpdate((dt, t) => { heat.material.opacity = 1; heat.scale.z = 0.5 * (0.96 + Math.sin(t * 6) * 0.04); kLight.intensity = 2.1 + Math.sin(t * 7) * 0.2; });
     E.addCollider(-1.4, -0.6, 1.3); E.addCollider(0.4, -0.6, 1.3); E.addCollider(2.2, -0.6, 1.3); E.addCollider(-2.6, -0.6, 0.7); E.addCollider(3.4, -0.6, 0.7);
     E.hot('oi_raclette', rac, { hy: 0.2, r: 1.0, sy: 1.0, reach: 3.4, act: async () => {

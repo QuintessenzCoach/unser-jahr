@@ -408,7 +408,7 @@ export default function install(E) {
       if (E.makeCat) {
         const theo = E.makeCat(false), chilli = E.makeCat(true);
         theo.g.position.set(-1.5, 0.08, 2.0); theo.g.rotation.set(-0.55, 0.3, 0); theo.g.scale.setScalar(1.3); R.add(theo.g);
-        chilli.g.position.set(0.35, 0.1, 2.3); chilli.g.rotation.set(-0.55, 0.35, 0); chilli.g.scale.setScalar(1.3); R.add(chilli.g);
+        chilli.g.position.set(0.35, 0.1, 2.3); chilli.g.rotation.set(-0.35, 0.9, 0); chilli.g.scale.setScalar(1.3); R.add(chilli.g);
         E.onUpdate((dt, t) => { theo.tail.rotation.y = Math.sin(t * 1.3) * 0.35; chilli.tail.rotation.y = Math.sin(t * 2.1 + 1) * 0.5; theo.head.rotation.z = Math.sin(t * 0.6) * 0.08; chilli.head.rotation.y = Math.sin(t * 0.8) * 0.2; });
       }
       E.particles(R, 60, 9, { h: 9, size: 0.26, tex: E.sparkleTex, colors: [0xfff0b8, 0xffffff], speed: 0.25, drift: 0.5 });
@@ -454,7 +454,7 @@ export default function install(E) {
     #title.gate .btns { display: none; }
     #title .btns { animation: tBtnsIn .5s cubic-bezier(.2,1.2,.4,1) both; }
     @keyframes tBtnsIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
-    #tCredit { margin-top: 4px; color: rgba(255,255,255,.92); font-size: 13px; font-weight: 500; max-width: 300px; line-height: 1.3; text-shadow: 0 1px 6px rgba(30,10,60,.7); }
+    #tCredit { margin-top: 4px; color: #5b2452; font-size: 13px; font-weight: 600; max-width: 300px; line-height: 1.3; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
     #tMenu .softbtn { background: rgba(255,255,255,.93); }`;
   document.head.appendChild(tcss);
   const CREST = '<svg class="crest" viewBox="0 0 120 96"><g fill="none" stroke-linecap="round"><path d="M22 66 C8 54 8 36 20 26 M22 66 C10 62 2 50 6 38" stroke="#bfe6c9" stroke-width="5"/><path d="M98 66 C112 54 112 36 100 26 M98 66 C110 62 118 50 114 38" stroke="#bfe6c9" stroke-width="5"/></g><path d="M60 86 C22 62 20 30 40 24 C50 21 57 27 60 34 C63 27 70 21 80 24 C100 30 98 62 60 86Z" fill="#5b2452"/><path d="M60 78 C30 58 28 34 42 30 C50 28 56 33 60 41 C64 33 70 28 78 30 C92 34 90 58 60 78Z" fill="#f06d9c"/><path d="M47 35 C41 36 38 42 39 48" stroke="#ffc4d9" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="60" cy="52" r="6" fill="#5b2452"/><path d="M57 54 h6 l2 13 h-10z" fill="#5b2452"/><path d="M60 2 l3.4 7.6 8.2 .9 -6.1 5.6 1.7 8.1 -7.2-4.1 -7.2 4.1 1.7-8.1 -6.1-5.6 8.2-.9z" fill="#ffd77a" stroke="#5b2452" stroke-width="2.5" stroke-linejoin="round"/></svg>';

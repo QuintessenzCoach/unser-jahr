@@ -1283,7 +1283,7 @@ export default function install(E) {
       }
     });
 
-    return { start: [5.4, -3.9], bounds: { r: 8.5 }, camDist: 17.5, camCenter: [0, -0.5], bannerSmall: 'Unter dem Hummelkogel' };
+    return { start: [5.4, -3.9], bounds: { r: 8.5 }, camDist: 17.5, camCenter: [0, -0.5], bannerSmall: 'Unter dem Hummelkogel', hudSmall: 'Im Hummelkogel' };
   }
 
   E.registerPlace('hoehle', { name: 'Die Höhle der Sorgen', build: buildHoehle, open: () => flag('berge_frei') });

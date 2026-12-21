@@ -49,7 +49,8 @@ const CSS = `
 .mg-soft{font-family:inherit;font-size:17px;font-weight:600;color:${INK};padding:11px 24px;border-radius:999px;border:0;cursor:pointer;
  background:#fff;box-shadow:0 4px 0 rgba(180,130,150,.35),0 8px 18px rgba(0,0,0,.08)}
 .mg-soft:active{transform:translateY(3px)}
-.mg-ghost{font-family:inherit;font-size:15px;font-weight:500;color:#7c6a77;background:none;border:0;text-decoration:underline;padding:4px;cursor:pointer}
+.mg-ghost{font-family:inherit;font-size:15px;font-weight:500;color:#7c6a77;background:none;border:0;text-decoration:underline;padding:12px 18px;min-height:44px;cursor:pointer}
+.mg-name{border:0;font-family:inherit;min-height:40px;cursor:pointer}
 .mg-toast{position:absolute;left:50%;top:calc(${SAT} + 74px);transform:translate(-50%,-10px);width:max-content;max-width:min(88vw,420px);
  background:rgba(255,255,255,.96);padding:10px 16px;border-radius:18px;font-size:15.5px;font-weight:500;text-align:center;line-height:1.3;
  box-shadow:0 8px 26px rgba(120,60,90,.2);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:4}
@@ -245,7 +246,8 @@ function chip(hud, label, val) {
 function attempt(G, root, ctx) {
   return new Promise(res => {
     const sess = new Sess(), wrap = h('div', 'mg-game', null, root);
-    const hud = h('div', 'mg-hud', null, wrap); h('div', 'mg-name', ctx.T.title, hud);
+    const hud = h('div', 'mg-hud', null, wrap); const nm = h('button', 'mg-name', '❙❙ ' + ctx.T.title, hud); nm.type = 'button'; nm.setAttribute('aria-label', 'Pause');
+    nm.onclick = () => { if (A.over) return; A.over = true; clearTimeout(toastT); toastEl.classList.remove('show'); sess.kill(); res({ win: false, quit: true, wrap }); };
     const stage = h('div', 'mg-stage', null, wrap);
     const toastEl = h('div', 'mg-toast', null, wrap); let toastT = 0;
     const A = {
@@ -292,6 +294,11 @@ async function play(name, opts) {
         snd(S, 'fanfare');
         await card(root, { icon: G.winIcon || G.icon, title: T.winTitle || 'Geschafft!', text: typeof T.win === 'function' ? T.win(r.score) : T.win, btns: [['Weiter', 'next']], confetti: true }, S);
         result = { ok: true, score: r.score }; break;
+      }
+      if (r.quit) {   // Pause über die Titelpille: neu anfangen oder überspringen, zählt nicht als Fehlversuch
+        const c = await card(root, { icon: '☕', title: 'Pause', text: 'Kurz durchatmen. Du kannst neu anfangen oder dieses Spiel überspringen.', btns: [['Nochmal', 'retry'], ['Überspringen', 'skip', 'mg-soft']] }, S);
+        if (c === 'skip') { result = { ok: true, skipped: true }; break; }
+        continue;
       }
       fails++; snd(S, 'buzz');
       const btns = [['Nochmal', 'retry']];
@@ -980,7 +987,7 @@ const parking = {
   },
   run(A) {
     const lv = A.easy ? 0 : clamp(A.opts.level ?? 1, 0, 2) | 0, opt = [6, 10, 14][lv];
-    const cMv = A.chip('Züge', '0'), cOpt = A.chip('Bestwert', String(opt));
+    const cMv = A.chip('Züge', '0'), cOpt = A.chip('Ideal', String(opt));
     const mk = () => { let ci = 0, dn = false; return PARK[lv].map((a, i) => {
       let kind = i === 0 ? 'volvo' : a[2] === 3 ? 'van' : !dn ? (dn = true, 'daniel') : ['bins', 'trailer', 'car', 'bobby', 'car', 'bins'][(ci++) % 6];
       return { x: a[0], y: a[1], len: a[2], h: !!a[3], kind, fx: a[0], fy: a[1], ci: i, flip: i > 0 && i % 2 === 0 };

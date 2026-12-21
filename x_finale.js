@@ -722,7 +722,7 @@ export default function install(E) {
     const changed = E.flag('bad_umgezogen');
     E.setSky('#33416f', '#f1a98b');
     E.hemi.color.set(0xffe6cf); E.hemi.groundColor.set(0x6fb5ae);
-    setLights(1.75, 0xffc9a0, 1.45);
+    setLights(1.5, 0xffc9a0, 1.45);
     E.makeIsland(R, 9.6, 0x9ad6cc, 0xcdb9a6, { rim: 0xbfe6dd, rock: 0xb7a79a, deco: 'none' });
     E.addClouds(R, 0xf7c9c0, 3, 18, 7);
     // Boden

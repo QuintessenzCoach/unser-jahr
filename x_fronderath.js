@@ -619,8 +619,8 @@ export default function install(E) {
       door(R, 4.75, -5.26, { id: 'sch_tuer', ry: 0, to: 'fitness', label: 'Fitness', color: 0x7a8a96, w: 1.25, h: 2.3 });
       const sign = new THREE.Mesh(G.plane, E.textSign('Fitness', { size: 92, color: '#4a5a66', border: '#aab6c0' })); sign.position.set(4.75, 2.72, -5.14); sign.scale.set(1.25, 0.49, 1); R.add(sign);
 
-      const start = opts.from === 'fitness' ? [4.6, -3.7] : [-4.3, 3.2];
-      return { start, bounds: { rect: [-5.4, 5.6, -4.5, 4.9] }, camDist: 17.5, bannerSmall: 'Wie im April' };
+      const start = opts.from === 'fitness' ? [4.6, -3.7] : [-3.4, 2.6];
+      return { start, bounds: { rect: [-5.4, 5.6, -4.5, 4.9] }, camDist: 17.5, camCenter: [2, 0], bannerSmall: 'Wie im April' };
     }
   });
 
@@ -639,10 +639,10 @@ export default function install(E) {
         <h3>Langhantel beladen</h3>
         <p style="margin:0;font-family:Caveat,cursive;font-size:22px;line-height:1.2;color:#4a3b47;background:#fff3a8;padding:8px 12px;border-radius:6px;transform:rotate(-1deg);box-shadow:0 3px 8px rgba(0,0,0,.12)">Alle sechs Scheiben drauf. Links und rechts gleich schwer, sonst kippt die Stange. Du schaffst das, Schatz. J.</p>
         <div id="plBar" style="width:100%;height:120px;position:relative"></div>
-        <div style="font-size:13px;color:#7c6a77">Tippe eine Scheibe an: einmal für links, zweimal für rechts, dreimal zurück.</div>
+        <div style="font-size:14.5px;color:#7c6a77">Tippe auf eine Scheibe. Jeder Tipp legt sie weiter: links, rechts, zurück in die Ablage.</div>
         <div id="plRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%"></div>
         <div id="plMsg" style="min-height:38px;font-size:14px;color:#b0456f;display:flex;align-items:center;justify-content:center;text-align:center"></div>
-        <div style="display:flex;gap:10px;width:100%;justify-content:center"><button class="softbtn" id="plCheck">Stange anheben</button><button class="softbtn" id="plClose" style="background:#efe9ec;color:#7c6a77;box-shadow:0 4px 0 #d9d0d5">Später</button></div>
+        <div style="display:flex;gap:10px;width:100%;justify-content:center"><button class="bigbtn" id="plCheck" style="font-size:18px;padding:12px 22px;animation:none">Stange anheben</button><button class="softbtn" id="plClose" style="background:#efe9ec;color:#7c6a77;box-shadow:0 4px 0 #d9d0d5">Später</button></div>
       </div>`);
       const q = s => ov.querySelector(s);
       const sum = s => PLATES.reduce((a, w, i) => a + (pos[i] === s ? w : 0), 0);
@@ -674,12 +674,12 @@ export default function install(E) {
   E.registerPlace('fitness', {
     name: 'Der Fitnessraum',
     build(R, opts = {}) {
-      E.setSky('#8a8494', '#f3dcc0');
+      E.setSky('#9a8fb0', '#f3dcc0');
       E.hemi.color.set(0xfff0dc); E.hemi.groundColor.set(0xb0a090);
       E.makeIsland(R, 7.4, 0xcfc6b4, 0x9a8878, { rim: 0xc4baa6, rock: 0xa8a098 });
       // Betonboden
-      mk(G.rboxS, 0xa9a59f, { y: 0.03, sx: 9.8, sy: 0.12, sz: 9.4, cast: false, recv: true }, R);
-      [[-2.4, 2.2, 1.6, 1.1], [2.9, 3.0, 1.2, 0.9], [1.6, -0.4, 1.0, 1.4], [-3.4, -2.6, 0.9, 0.7]].forEach(([x, z, sx, sz]) => mk(G.circle, 0x9d9993, { x, y: 0.095, z, sx, sy: sz, rx: -Math.PI / 2, cast: false, recv: true }, R));
+      mk(G.rboxS, 0xbfb3a2, { y: 0.03, sx: 9.8, sy: 0.12, sz: 9.4, cast: false, recv: true }, R);
+      [[-2.4, 2.2, 1.6, 1.1], [2.9, 3.0, 1.2, 0.9], [1.6, -0.4, 1.0, 1.4], [-3.4, -2.6, 0.9, 0.7]].forEach(([x, z, sx, sz]) => mk(G.circle, 0xb1a593, { x, y: 0.095, z, sx, sy: sz, rx: -Math.PI / 2, cast: false, recv: true }, R));
       const sunPatch = mk(G.plane, 0xfff2c8, { x: 0.9, y: 0.1, z: 1.9, sx: 2.6, sy: 3.2, rx: -Math.PI / 2, rz: 0.35, nocast: true, mat: { basic: true, opacity: 0.28, depthWrite: false } }, R);
       // Wände: unten alter Putz, oben Ziegel
       const palette = ['#b5553f', '#a94a38', '#c26a4f', '#9c4433', '#bb5e45', '#c97a5c'];
@@ -801,7 +801,7 @@ export default function install(E) {
       E.hot('fit_decke', blanket, { hy: 0.2, r: 0.8, sy: 0.9, reach: 2.2, minor: true });
       E.hot('fit_balken', beams, { hy: 0, r: 0.9, sy: 0.9, reach: 3.4, minor: true });
       door(R, -4.62, 2.6, { id: 'fit_tuer', ry: Math.PI / 2, to: 'scheune', label: 'Scheune', color: 0x8a6444, w: 1.25, h: 2.3 });
-      return { start: [-3.1, 2.7], bounds: { rect: [-3.9, 4.0, -3.5, 3.9] }, camDist: 14, bannerSmall: 'Im alten Stall' };
+      return { start: [-3.1, 2.7], bounds: { rect: [-3.9, 4.0, -3.5, 3.9] }, camDist: 15.5, camCenter: [3, -0.5], bannerSmall: 'Im alten Stall' };
     }
   });
 

@@ -128,8 +128,8 @@ export default function install(E) {
         #introUi .bar{position:absolute;left:0;right:0;height:9vh;background:#2b2440;transition:transform .9s ease}
         #introUi .bar.t{top:0;transform:translateY(-100%)}#introUi .bar.b{bottom:0;transform:translateY(100%)}
         #introUi.on .bar{transform:none}
-        #introCap{position:absolute;left:0;right:0;bottom:calc(9vh + 26px);text-align:center;color:#fff;font-size:22px;font-weight:600;letter-spacing:.3px;text-shadow:0 2px 10px rgba(60,40,90,.75),0 0 2px rgba(60,40,90,.9);opacity:0;transition:opacity .35s;padding:0 24px}
-        #introSkip{position:absolute;right:12px;top:calc(9vh + 12px);pointer-events:auto;border:0;background:rgba(255,255,255,.78);color:#5a4a6a;font:600 14px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:999px}`;
+        #introCap{position:absolute;left:0;right:0;bottom:calc(9vh + 26px);text-align:center;color:#fff;font-size:22px;font-weight:600;letter-spacing:.3px;text-shadow:0 2px 10px rgba(43,36,64,.95),0 0 3px #2b2440,0 0 16px rgba(43,36,64,.6);opacity:0;transition:opacity .35s;padding:0 24px}
+        #introSkip{position:absolute;right:12px;top:calc(9vh + 12px);pointer-events:auto;border:0;background:rgba(255,255,255,.78);color:#5a4a6a;font:600 15px Fredoka,system-ui,sans-serif;padding:13px 18px;border-radius:999px}`;
       document.head.appendChild(st);
     }
     const ui = document.createElement('div'); ui.id = 'introUi';
@@ -175,13 +175,13 @@ export default function install(E) {
         <g class="city" id="imcF"><path d="M${+X(F[0]) - 8} ${+Y(F[1]) + 6} v-9 l8 -8 l8 8 v9Z" fill="#ffe08a"/><text x="${+X(F[0]) + 13}" y="${+Y(F[1]) + 6}">Fronderath</text></g>
       </svg>`;
       if (!document.getElementById('introMapCss')) { const st = document.createElement('style'); st.id = 'introMapCss'; st.textContent = `#introMap{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#2f2b66,#17142f);display:flex;align-items:center;justify-content:center;transition:opacity .9s}
-        #introMap svg{width:min(92vw,60vh);height:auto;overflow:visible;transition:transform 2.6s ease-in-out;transform-origin:22% 55%}
+        #introMap svg{width:min(92vw,60vh);height:auto;overflow:visible;transition:transform 2.6s ease-in-out;transform-origin:26% 55%}
         #introMap path[id]{transition:stroke-dashoffset 2.6s ease-in-out;filter:drop-shadow(0 0 5px currentColor)}
         #introMap .city{opacity:0;transition:opacity .6s}#introMap .city.on{opacity:1}
         #introMap text{fill:#fff;font:600 17px Fredoka,system-ui,sans-serif;paint-order:stroke;stroke:#17142f;stroke-width:4px}
         #imHeart{fill:#ff6f9f!important;font-size:30px!important;opacity:0;transition:opacity .5s,transform .5s;transform-box:fill-box;transform-origin:center;transform:scale(.3)}
         #imHeart.on{opacity:1;transform:scale(1);animation:imBeat 1s ease-in-out infinite .5s}@keyframes imBeat{50%{transform:scale(1.25)}}
-        #introMap.zoom svg{transform:scale(2.4)}#imcA text{transition:opacity .6s}#introMap.zoom #imcA text{opacity:0}`; document.head.appendChild(st); }
+        #introMap.zoom svg{transform:scale(2.4)}#imcA text,#imcH text{transition:opacity .6s}#introMap.zoom #imcA text,#introMap.zoom #imcH text{opacity:0}`; document.head.appendChild(st); }
       ui.insertBefore(map, ui.firstChild); ui.style.zIndex = 60;   // über der Kreisblende, die noch geschlossen ist
       const q = id => map.querySelector('#' + id), on = id => q(id).classList.add('on'), draw = id => { q(id).style.strokeDashoffset = 0; };
       const wait = async sec => { const t1 = performance.now() + sec * 1000; while (performance.now() < t1 && !skip) await E.sleep(60); };

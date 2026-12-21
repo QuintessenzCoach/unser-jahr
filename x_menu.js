@@ -27,13 +27,13 @@ export default function install(E) {
       #tMenu .bigbtn small { display: block; font-size: 13px; font-weight: 600; opacity: .92; margin-top: 2px; text-shadow: none; }
       #tMenu .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: 100%; }
       #tMenu .row.two { grid-template-columns: 1fr 1fr; }
-      #tMenu .softbtn { padding: 11px 6px; font-size: 15px; }
+      #tMenu .softbtn { padding: 13px 6px; font-size: 15px; }
       .mrow { display: flex; flex-direction: column; gap: 8px; width: 100%; }
       .mslot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: #fff; border: 2px solid #f3c9d8; border-radius: 16px; padding: 10px 14px; font: inherit; color: #4a3b47; }
-      .mslot b { display: block; font-size: 16px; } .mslot span { display: block; font-size: 13.5px; color: #8a7482; margin-top: 2px; }
-      .mslot i { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #e0648f; white-space: nowrap; }
+      .mslot b { display: block; font-size: 16px; } .mslot span { display: block; font-size: 13.5px; color: #7c6a77; margin-top: 2px; }
+      .mslot i { font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #b8446c; white-space: nowrap; }
       .mslot.empty { border-style: dashed; color: #9a8f98; } .mslot[disabled] { opacity: .55; }
-      .mnote { font-size: 14px; color: #8a7482; margin: 0; }
+      .mnote { font-size: 14px; color: #7c6a77; margin: 0; }
       #otUi { position: fixed; inset: 0; z-index: 12; pointer-events: none; font-family: Fredoka, system-ui, sans-serif; }
       #otUi .bar { position: absolute; left: 0; right: 0; height: 7vh; background: #241d33; }
       #otUi .bar.t { top: 0; } #otUi .bar.b { bottom: 0; }
@@ -82,6 +82,7 @@ export default function install(E) {
   E.menuConfirm = confirmBox; E.backupAuto = () => writeSlot('auto', E.state);
   async function doSave() {
     const k = await slotPanel('save'); if (!k) return false;
+    if (readSlots()[k] && !(await confirmBox('Platz überschreiben?', 'Der alte Stand auf diesem Platz geht dabei verloren.', 'Überschreiben'))) return false;
     E.saveState();
     const ok = writeSlot(k, E.state);
     E.toast(ok ? `Gespeichert auf ${SLOTS.find(s => s[0] === k)[1]}.` : 'Speichern hat nicht geklappt. Der Speicher des Browsers ist voll oder gesperrt.', 3200);
