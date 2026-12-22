@@ -377,7 +377,7 @@ export default function install(E) {
   E.registerPlace('scheune', {
     name: 'Die Scheune',
     build(R, opts = {}) {
-      E.setSky('#6d5560', '#f1c9a0');
+      E.setSky('#6d5560', '#f1c9a0'); E.gfx.setIndoor();
       E.makeIsland(R, 9.0, 0xe2c58c, 0x9a7558, { rim: 0xd9b97c, rock: 0xa8927e });
       // Boden mit Dielen
       mk(G.rboxS, 0xc99d6c, { y: 0.03, sx: 12.5, sy: 0.12, sz: 11.0, cast: false, recv: true }, R);
@@ -674,12 +674,11 @@ export default function install(E) {
   E.registerPlace('fitness', {
     name: 'Der Fitnessraum',
     build(R, opts = {}) {
-      E.setSky('#9a8fb0', '#f3dcc0');
+      E.setSky('#9a8fb0', '#f3dcc0'); E.gfx.setIndoor();
       E.hemi.color.set(0xfff0dc); E.hemi.groundColor.set(0xb0a090);
       E.makeIsland(R, 7.4, 0xcfc6b4, 0x9a8878, { rim: 0xc4baa6, rock: 0xa8a098 });
       // Betonboden
       mk(G.rboxS, 0xbfb3a2, { y: 0.03, sx: 9.8, sy: 0.12, sz: 9.4, cast: false, recv: true }, R);
-      [[-2.4, 2.2, 1.6, 1.1], [2.9, 3.0, 1.2, 0.9], [1.6, -0.4, 1.0, 1.4], [-3.4, -2.6, 0.9, 0.7]].forEach(([x, z, sx, sz]) => mk(G.circle, 0xb1a593, { x, y: 0.095, z, sx, sy: sz, rx: -Math.PI / 2, cast: false, recv: true }, R));
       const sunPatch = mk(G.plane, 0xfff2c8, { x: 0.9, y: 0.1, z: 1.9, sx: 2.6, sy: 3.2, rx: -Math.PI / 2, rz: 0.35, nocast: true, mat: { basic: true, opacity: 0.28, depthWrite: false } }, R);
       // Wände: unten alter Putz, oben Ziegel
       const palette = ['#b5553f', '#a94a38', '#c26a4f', '#9c4433', '#bb5e45', '#c97a5c'];

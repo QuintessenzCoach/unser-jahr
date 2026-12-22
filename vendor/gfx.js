@@ -29,47 +29,47 @@ const MOODS = {
     sunC: 0xfff1dc, sunI: 0.57, sunDir: [-0.5, 1.0, 0.55], skyC: 0xdce9ff, gndC: 0xd9cfc0, hemiI: 0.50,
     rimC: 0xffffff, rimI: 0.34, mistI: 0.75, glow: 1.0, lamp: 1.15, exposure: 1.0, sat: 1.06, contrast: 1.04,
     shTint: 0xf6f4ff, hiTint: 0xfffdf6, bloom: 0.38, bloomTh: 1.0, vig: 0.26, vigC: 0x5a4a78, stars: 0,
-    orbC: 0xfff6d8, orbSize: 0.05, orbGlow: 0.55, cloudC: 0xffffff, cloudI: 0.55, tilt: 0.7, puff: 0.7
+    orbC: 0xfff6d8, orbSize: 0.05, orbGlow: 0.55, cloudC: 0xffffff, cloudI: 0.55, tilt: 0.7, puff: 0.7, ridge: 0.8, peak: 0.1, bokeh: 0
   },
   morgen: {
     sunC: 0xfff0dc, sunI: 0.64, sunDir: [-0.78, 0.74, 0.5], skyC: 0xc8d8ff, gndC: 0xdcdcf2, hemiI: 0.47,
     rimC: 0xffe9d2, rimI: 0.46, mistI: 0.85, glow: 1.5, lamp: 1.3, exposure: 1.0, sat: 1.05, contrast: 1.05,
     shTint: 0xeef1ff, hiTint: 0xfff6ea, bloom: 0.45, bloomTh: 1.0, vig: 0.3, vigC: 0x4a4f86, stars: 0,
-    orbC: 0xffe6c0, orbSize: 0.055, orbGlow: 0.7, cloudC: 0xfff4ee, cloudI: 0.6, tilt: 0.7, puff: 0.8
+    orbC: 0xffe6c0, orbSize: 0.055, orbGlow: 0.7, cloudC: 0xfff4ee, cloudI: 0.6, tilt: 0.7, puff: 0.8, ridge: 0.9, peak: 0.1, bokeh: 0
   },
   rosa: {
     sunC: 0xffe6cf, sunI: 0.58, sunDir: [-0.6, 0.85, 0.6], skyC: 0xdcd6ff, gndC: 0xf0dcea, hemiI: 0.49,
     rimC: 0xffe4ee, rimI: 0.5, mistI: 0.8, glow: 1.5, lamp: 1.6, exposure: 1.0, sat: 1.06, contrast: 1.04,
     shTint: 0xf8eeff, hiTint: 0xfff7f2, bloom: 0.45, bloomTh: 1.0, vig: 0.28, vigC: 0x8a4f80, stars: 0,
-    orbC: 0xfff0e0, orbSize: 0.06, orbGlow: 0.75, cloudC: 0xffffff, cloudI: 0.4, tilt: 0.75, puff: 0.8
+    orbC: 0xfff0e0, orbSize: 0.06, orbGlow: 0.75, cloudC: 0xffffff, cloudI: 0.4, tilt: 0.75, puff: 0.8, ridge: 0.7, peak: 0.25, bokeh: 0
   },
   innen: {
     sunC: 0xffe9cc, sunI: 0.40, sunDir: [0.42, 1.0, 0.42], skyC: 0xfff0dc, gndC: 0xf0d6bc, hemiI: 0.60,
     rimC: 0xfff0dc, rimI: 0.26, mistI: 0.8, glow: 1.6, lamp: 1.25, exposure: 1.0, sat: 1.05, contrast: 1.04,
     shTint: 0xfff2ea, hiTint: 0xfffaf0, bloom: 0.42, bloomTh: 1.0, vig: 0.34, vigC: 0x6a4030, stars: 0,
-    orbC: 0xfff6d8, orbSize: 0.0, orbGlow: 0.0, cloudC: 0xffffff, cloudI: 0.45, tilt: 0.6, puff: 0
+    orbC: 0xfff6d8, orbSize: 0.0, orbGlow: 0.0, cloudC: 0xffffff, cloudI: 0.45, tilt: 0.6, puff: 0, ridge: 0, peak: 0, bokeh: 0.8
   },
   alpin: {
     sunC: 0xfff6e6, sunI: 0.60, sunDir: [-0.55, 1.0, 0.35], skyC: 0xcfe2ff, gndC: 0xd6dce8, hemiI: 0.48,
     rimC: 0xffffff, rimI: 0.42, mistI: 0.9, glow: 1.0, lamp: 1.2, exposure: 1.0, sat: 1.08, contrast: 1.06,
     shTint: 0xf0f4ff, hiTint: 0xfffdf8, bloom: 0.45, bloomTh: 1.0, vig: 0.26, vigC: 0x3f5a90, stars: 0,
-    orbC: 0xfffbe8, orbSize: 0.05, orbGlow: 0.7, cloudC: 0xffffff, cloudI: 0.7, tilt: 0.7, puff: 0.6
+    orbC: 0xfffbe8, orbSize: 0.05, orbGlow: 0.7, cloudC: 0xffffff, cloudI: 0.7, tilt: 0.7, puff: 0.6, ridge: 1, peak: 1, bokeh: 0
   },
   abend: {
     sunC: 0xa9b8ff, sunI: 0.36, sunDir: [0.55, 0.95, 0.5], skyC: 0xb0b6f0, gndC: 0xb4a4d0, hemiI: 0.56,
     rimC: 0xffc998, rimI: 0.5, mistI: 0.9, glow: 2.6, lamp: 2.1, exposure: 1.04, sat: 1.08, contrast: 1.06,
     shTint: 0xeeeaff, hiTint: 0xfff4e4, bloom: 0.85, bloomTh: 0.8, vig: 0.42, vigC: 0x1d1a44, stars: 0.75,
-    orbC: 0xfdf6e2, orbSize: 0.042, orbGlow: 0.6, cloudC: 0xb9a9dc, cloudI: 0.5, tilt: 0.7, puff: 0.8
+    orbC: 0xfdf6e2, orbSize: 0.042, orbGlow: 0.6, cloudC: 0xb9a9dc, cloudI: 0.5, tilt: 0.7, puff: 0.8, ridge: 0.9, peak: 0.1, bokeh: 0
   },
   nacht: {
     sunC: 0x93a8ff, sunI: 0.32, sunDir: [0.5, 1.0, 0.4], skyC: 0x8c98e0, gndC: 0x8478b4, hemiI: 0.48,
     rimC: 0xbfd0ff, rimI: 0.5, mistI: 0.9, glow: 3.0, lamp: 2.4, exposure: 1.04, sat: 1.06, contrast: 1.07,
     shTint: 0xe8ecff, hiTint: 0xfff6ea, bloom: 0.95, bloomTh: 0.74, vig: 0.48, vigC: 0x0d0f30, stars: 1,
-    orbC: 0xf6f6ff, orbSize: 0.045, orbGlow: 0.7, cloudC: 0x7f86c4, cloudI: 0.4, tilt: 0.7, puff: 0.8
+    orbC: 0xf6f6ff, orbSize: 0.045, orbGlow: 0.7, cloudC: 0x7f86c4, cloudI: 0.4, tilt: 0.7, puff: 0.8, ridge: 0.8, peak: 0.1, bokeh: 0
   }
 };
 const COLOR_KEYS = ['sunC', 'skyC', 'gndC', 'rimC', 'shTint', 'hiTint', 'vigC', 'orbC', 'cloudC'];
-const NUM_KEYS = ['sunI', 'hemiI', 'rimI', 'mistI', 'glow', 'lamp', 'exposure', 'sat', 'contrast', 'bloom', 'bloomTh', 'vig', 'stars', 'orbSize', 'orbGlow', 'cloudI', 'tilt', 'puff'];
+const NUM_KEYS = ['sunI', 'hemiI', 'rimI', 'mistI', 'glow', 'lamp', 'exposure', 'sat', 'contrast', 'bloom', 'bloomTh', 'vig', 'stars', 'orbSize', 'orbGlow', 'cloudI', 'tilt', 'puff', 'ridge', 'peak', 'bokeh'];
 function resolveMood(def) {
   const base = MOODS.tag, m = {};
   COLOR_KEYS.forEach(k => { const v = def[k] ?? base[k]; m[k] = v && v.isColor ? v.clone() : new THREE.Color(v); });
@@ -165,7 +165,10 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
         #endif
         vGW = gWP.xyz;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGW;\nuniform float uTime;\nuniform vec3 uRimColor;\nuniform float uRimStr;\nuniform vec3 uMistColor;\nuniform float uMist;\nuniform float uGlow;\n#ifdef GFX_WATER\nvarying vec2 vGUv;\n#endif')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vGW;\nuniform float uTime;\nuniform vec3 uRimColor;\nuniform float uRimStr;\nuniform vec3 uMistColor;\nuniform float uMist;\nuniform float uGlow;\n#ifdef GFX_WATER\nvarying vec2 vGUv;\n#endif
+        float gH2( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x ); }
+        float gVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); i += 137.0;
+          return mix( mix( gH2( i ), gH2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gH2( i + vec2( 0.0, 1.0 ) ), gH2( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         #ifdef GFX_WATER
           float gSpark = 0.0;
@@ -191,6 +194,18 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
           outgoingLight += ( diffuseColor.rgb * 0.75 + 0.25 ) * uRimColor * ( gF * gUp * uRimStr );
           #ifdef GFX_WATER
             outgoingLight += vec3( 1.0, 0.98, 0.92 ) * gSpark * 1.1;
+          #endif
+          #ifndef GFX_WATER
+          {
+            // gemalte Flächen: sanfte Farbwolken, am Boden stärker; unten an Wänden und Figuren ein weicher Bodenschatten
+            vec3 gWN = inverseTransformDirection( gN, viewMatrix );
+            vec2 gQ = vGW.xz + vGW.y * vec2( 0.37, 0.61 );
+            float gNo = gVN( gQ * 0.62 ) * 0.62 + gVN( gQ * 2.7 + 9.0 ) * 0.38;
+            float gGr = smoothstep( 0.86, 0.98, gWN.y ) * ( 1.0 - smoothstep( 0.12, 0.4, abs( vGW.y ) ) );
+            outgoingLight *= mix( vec3( 0.965, 0.965, 0.985 ) + 0.06 * gNo, mix( vec3( 0.885, 0.915, 0.985 ), vec3( 1.045, 1.03, 1.0 ), smoothstep( 0.22, 0.74, gNo ) ), gGr );
+            float gAo = ( 1.0 - smoothstep( 0.0, 0.75, vGW.y ) ) * smoothstep( -0.12, 0.04, vGW.y ) * ( 1.0 - smoothstep( 0.35, 0.85, gWN.y ) );
+            outgoingLight *= mix( vec3( 1.0 ), vec3( 0.70, 0.66, 0.80 ), gAo * 0.55 );
+          }
           #endif
           float gM = smoothstep( -1.0, -6.5, vGW.y ) * uMist;
           outgoingLight = mix( outgoingLight, uMistColor, gM );
@@ -220,7 +235,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     uTop: { value: new THREE.Color(0xfde2ec) }, uBot: { value: new THREE.Color(0xfff6e8) }, uTime: U.uTime,
     uAspect: { value: 1 }, uStars: { value: 0 }, uYaw: { value: 0 },
     uOrb: { value: new THREE.Vector4(0.76, 0.8, 0.05, 0.6) }, uOrbC: { value: new THREE.Color(1, 1, 1) },
-    uCloudC: { value: new THREE.Color(1, 1, 1) }, uCloud: { value: 0.5 }
+    uCloudC: { value: new THREE.Color(1, 1, 1) }, uCloud: { value: 0.5 }, uRidge: { value: 0 }, uPeak: { value: 0 }, uBokeh: { value: 0 }
   };
   const fsGeo = new THREE.BufferGeometry();
   fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -230,7 +245,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 1.0, 1.0 ); }',
     fragmentShader: `
       varying vec2 vUv; uniform vec3 uTop; uniform vec3 uBot; uniform float uTime; uniform float uAspect; uniform float uStars; uniform float uYaw;
-      uniform vec4 uOrb; uniform vec3 uOrbC; uniform vec3 uCloudC; uniform float uCloud;
+      uniform vec4 uOrb; uniform vec3 uOrbC; uniform vec3 uCloudC; uniform float uCloud; uniform float uRidge; uniform float uPeak; uniform float uBokeh;
       float h21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
       float vn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( h21( i ), h21( i + vec2( 1, 0 ) ), f.x ), mix( h21( i + vec2( 0, 1 ) ), h21( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -242,6 +257,11 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
         float tw = 0.6 + 0.4 * sin( t * ( 1.0 + r * 3.0 ) + r * 40.0 );
         float b = pow( ( r - 0.72 ) / 0.28, 2.2 );
         return smoothstep( 0.11, 0.0, d ) * ( 0.25 + b * 1.6 ) * tw;
+      }
+      float ridgeH( float x, float s ) {
+        float soft = vn( vec2( x * 6.5 + s, s ) ) * 0.72 + vn( vec2( x * 17.0 + s, s + 5.0 ) ) * 0.3;
+        float a = 1.0 - abs( 2.0 * vn( vec2( x * 8.0 + s, s + 2.0 ) ) - 1.0 ), b = 1.0 - abs( 2.0 * vn( vec2( x * 21.0 + s, s + 8.0 ) ) - 1.0 );
+        return mix( soft * 0.85, a * 0.75 + b * 0.25 + 0.04 * vn( vec2( x * 90.0, s ) ), uPeak );
       }
       void main() {
         vec2 uv = vUv; vec2 p = vec2( ( uv.x - 0.5 ) * uAspect, uv.y );
@@ -264,6 +284,37 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
           float disc = smoothstep( uOrb.z, uOrb.z * 0.86, d );
           float halo = exp( - d * d / ( uOrb.z * uOrb.z * 14.0 ) ) * uOrb.w * 0.55 + exp( - d / ( uOrb.z * 9.0 ) ) * uOrb.w * 0.25;
           col = mix( col, uOrbC * 1.25, disc * 0.95 ) + uOrbC * halo * ( 1.0 - disc );
+        }
+        // ferne Höhenzüge in drei Ebenen, die aus dem Dunst steigen, darunter ein Wolkenmeer
+        if ( uRidge > 0.002 ) {
+          for ( int i = 0; i < 3; i++ ) {
+            float k = float( i );
+            float x = p.x + uYaw * ( 0.10 + 0.07 * k );
+            float top = 0.80 - 0.06 * k + ( 0.13 + 0.06 * uPeak ) * ( ridgeH( x, 11.0 + k * 17.0 ) - 0.3 );
+            // Tannenreihen auf den vorderen Hügeln
+            if ( i > 0 ) { float q = x * ( 105.0 - 30.0 * k ); float tr = h21( vec2( floor( q ), k ) ); top += ( 1.0 - uPeak ) * step( 0.42, tr ) * ( 0.008 + 0.014 * tr ) * ( 0.55 + 0.45 * k ) * max( 0.0, 1.0 - abs( fract( q ) - 0.5 ) * 2.3 ); }
+            float inside = smoothstep( 0.0, 0.0035, top - uv.y );
+            vec3 base = mix( uBot, uTop, 0.62 + 0.1 * k ) * mix( vec3( 1.0 ), vec3( 0.70, 0.76, 0.90 ), 0.62 + 0.24 * k );
+            float snow = uPeak * smoothstep( 0.062, 0.05, top - uv.y + 0.05 * vn( vec2( x * 24.0 + uv.y * 14.0, uv.y * 18.0 ) ) );
+            base = mix( base, mix( uBot, vec3( 1.0 ), 0.6 ), snow * 0.75 );
+            float mist = smoothstep( 0.02, 0.24, top - uv.y );
+            col = mix( col, mix( base, uBot, mist * 0.94 ), inside * uRidge );
+          }
+          float cs = vn( vec2( p.x * 8.0 + uTime * 0.02 + uYaw * 0.35, uv.y * 13.0 ) ) * 0.6 + vn( vec2( p.x * 18.0 - uTime * 0.015 + uYaw * 0.35, uv.y * 30.0 + 3.0 ) ) * 0.4;
+          float band = smoothstep( 0.66, 0.5, uv.y );
+          col = mix( col, mix( uBot, uCloudC, 0.45 ), smoothstep( 0.42, 0.66, cs ) * band * 0.85 * uRidge );
+          col *= mix( vec3( 1.0 ), vec3( 0.89, 0.91, 0.98 ), smoothstep( 0.55, 0.3, cs ) * band * uRidge );
+        }
+        // Innenräume: weiche warme Lichtkreise im Hintergrund
+        if ( uBokeh > 0.002 ) {
+          vec3 bk = vec3( 0.0 );
+          for ( int L = 0; L < 2; L++ ) {
+            float n = L == 0 ? 5.0 : 9.0; vec2 g = ( p + vec2( uYaw * 0.12, uTime * 0.004 * ( 1.0 + float( L ) ) ) ) * n; vec2 id = floor( g ); vec2 f = fract( g ) - 0.5; float r = h21( id + 5.0 * float( L ) );
+            if ( r > 0.45 ) { vec2 o = ( vec2( h21( id + 2.3 ), h21( id + 6.1 ) ) - 0.5 ) * 0.4; float rad = 0.12 + 0.16 * fract( r * 7.3 ); float d = length( f - o );
+              float disc = smoothstep( rad, rad * 0.82, d ) * ( 0.55 + 0.45 * smoothstep( rad * 0.5, rad, d ) );
+              bk += mix( vec3( 1.0, 0.80, 0.50 ), vec3( 1.0, 0.68, 0.66 ), fract( r * 13.0 ) ) * disc * ( 0.5 + 0.5 * sin( uTime * 0.5 + r * 30.0 ) ); }
+          }
+          col = mix( col, col * vec3( 0.97, 0.93, 0.92 ) + bk * 0.16, uBokeh );
         }
         gl_FragColor = vec4( col, 1.0 );
         #include <tonemapping_fragment>
@@ -306,6 +357,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     renderer.toneMappingExposure = m.exposure;
     skyU.uStars.value = scene.fog ? 0 : m.stars; skyU.uOrb.value.z = scene.fog ? 0 : m.orbSize; skyU.uOrb.value.w = m.orbGlow; skyU.uOrbC.value.copy(m.orbC);
     skyU.uCloudC.value.copy(m.cloudC); skyU.uCloud.value = m.cloudI;
+    const ind = gfx.indoor; skyU.uRidge.value = scene.fog || ind ? 0 : m.ridge; skyU.uPeak.value = m.peak; skyU.uBokeh.value = scene.fog ? 0 : ind ? 0.8 : m.bokeh; if (ind) skyU.uOrb.value.z = 0;
     puffs.opacity = m.puff;
     const f = finalMat.uniforms;
     f.uExposure.value = m.exposure; f.uSat.value = m.sat; f.uContrast.value = m.contrast; f.uShTint.value.copy(m.shTint); f.uHiTint.value.copy(m.hiTint);
@@ -333,7 +385,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
   }
   /** Vor dem Aufbau eines Ortes: alles auf neutralen Tag zurück */
   function beginWorld() {
-    sky.ref = null; setMood('tag', 0); mood.explicit = false; mood.lightsManual = false; mood.snap = lightSnap();
+    gfx.indoor = false; sky.ref = null; setMood('tag', 0); mood.explicit = false; mood.lightsManual = false; mood.snap = lightSnap();
     puffs.clear();
   }
   /** Nach dem Aufbau: Stimmung automatisch wählen, falls der Ort keine gesetzt hat; Schattenbereich anpassen */
@@ -362,7 +414,9 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     sun.target.position.set(shadowFit.cx, 0, shadowFit.cz);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 30);
   }
-  Object.assign(gfx, { setMood, setSky, beginWorld, endWorld, updateSun, mood, sky });
+  /** Innenraum ohne eigene Stimmung: kein Horizont und keine Sonne hinter den Wänden */
+  function setIndoor(on = true) { gfx.indoor = on; applyMood(); }
+  Object.assign(gfx, { setIndoor, setMood, setSky, beginWorld, endWorld, updateSun, mood, sky });
 
   /* ---------- Post-Processing ---------- */
   const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -386,14 +440,26 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
   const finalMat = mkPass({
     tMain: { value: null }, tHalf: { value: null }, tQuarter: { value: null }, tBloom: { value: null }, uQTexel: { value: new THREE.Vector2() },
     uBloom: { value: 0.4 }, uTilt: { value: 0.9 }, uTiltOn: { value: 1 }, uFocusY: { value: 0.47 }, uExposure: { value: 1 }, uSat: { value: 1.05 }, uContrast: { value: 1.04 },
-    uShTint: { value: new THREE.Color(1, 1, 1) }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uVig: { value: 0.25 }, uVigC: { value: new THREE.Color(0x4a4a78) }, uAspect: { value: 1 }
+    uShTint: { value: new THREE.Color(1, 1, 1) }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uVig: { value: 0.25 }, uVigC: { value: new THREE.Color(0x4a4a78) }, uAspect: { value: 1 }, uFx: { value: 0 }, uTx: { value: new THREE.Vector2() }
   }, `
     varying vec2 vUv; uniform sampler2D tMain; uniform sampler2D tHalf; uniform sampler2D tQuarter; uniform sampler2D tBloom; uniform vec2 uQTexel;
     uniform float uBloom; uniform float uTilt; uniform float uTiltOn; uniform float uFocusY; uniform float uExposure; uniform float uSat; uniform float uContrast;
-    uniform vec3 uShTint; uniform vec3 uHiTint; uniform float uVig; uniform vec3 uVigC; uniform float uAspect;
+    uniform vec3 uShTint; uniform vec3 uHiTint; uniform float uVig; uniform vec3 uVigC; uniform float uAspect; uniform float uFx; uniform vec2 uTx;
     ${TONE_GLSL}
+    float gL( vec3 c ) { return sqrt( clamp( dot( c, vec3( 0.299, 0.587, 0.114 ) ), 0.0, 1.0 ) ); }
+    vec3 gfxAA( vec3 c ) {
+      float m = gL( c ), nw = gL( texture2D( tMain, vUv + uTx * vec2( -1.0, 1.0 ) ).rgb ), ne = gL( texture2D( tMain, vUv + uTx ).rgb ), sw = gL( texture2D( tMain, vUv - uTx ).rgb ), se = gL( texture2D( tMain, vUv + uTx * vec2( 1.0, -1.0 ) ).rgb );
+      float lo = min( m, min( min( nw, ne ), min( sw, se ) ) ), hi = max( m, max( max( nw, ne ), max( sw, se ) ) );
+      if ( hi - lo < max( 0.04, hi * 0.1 ) ) return c;
+      vec2 d = vec2( ( sw + se ) - ( nw + ne ), ( nw + sw ) - ( ne + se ) );
+      float rd = max( ( nw + ne + sw + se ) * 0.03125, 0.0078 ); d = clamp( d / ( min( abs( d.x ), abs( d.y ) ) + rd ), -8.0, 8.0 ) * uTx;
+      vec3 a = 0.5 * ( texture2D( tMain, vUv - d * 0.16667 ).rgb + texture2D( tMain, vUv + d * 0.16667 ).rgb );
+      vec3 b = a * 0.5 + 0.25 * ( texture2D( tMain, vUv - d * 0.5 ).rgb + texture2D( tMain, vUv + d * 0.5 ).rgb );
+      float lb = gL( b ); return ( lb < lo || lb > hi ) ? a : b;
+    }
     void main(){
       vec3 c = texture2D( tMain, vUv ).rgb;
+      if ( uFx > 0.5 ) c = gfxAA( c );
       if ( uTiltOn > 0.5 ) {
         float d = abs( vUv.y - uFocusY );
         float k = smoothstep( 0.25, 0.62, d ) * uTilt;
@@ -440,7 +506,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     post.half = new THREE.WebGLRenderTarget(...sz(2), opt);
     post.quarter = new THREE.WebGLRenderTarget(...sz(4), opt);
     for (let i = 0; i < q.mips; i++) post.mips.push(new THREE.WebGLRenderTarget(...sz(4 << i), opt));
-    post.w = w; post.h = h;
+    post.w = w; post.h = h; finalMat.uniforms.uFx.value = samples ? 0 : 1; finalMat.uniforms.uTx.value.set(1 / w, 1 / h);
     // Prüfen, ob das Gerät in Float-Ziele rendern kann, sonst still auf "niedrig"
     try {
       renderer.setRenderTarget(post.main); renderer.clear();

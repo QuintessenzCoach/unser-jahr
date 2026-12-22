@@ -431,10 +431,10 @@
 <div id="loading"><div><span class="heartbeat">♥</span><br>Einen Moment, die Welt wird gebaut …</div></div>
 
 <!-- Texte vom Autor: muss VOR dem Spielcode geladen werden -->
-<script>window.BUILD_V = "1221a";</script>
-<script src="story2.js?v=1221a"></script>
-<script src="minigames.js?v=1221a"></script>
-<script src="music.js?v=1221a"></script>
+<script>window.BUILD_V = "1222a";</script>
+<script src="story2.js?v=1222a"></script>
+<script src="minigames.js?v=1222a"></script>
+<script src="music.js?v=1222a"></script>
 <script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_feel.js"];</script>
 <script>
   // Falls Three.js nicht geladen werden kann (z. B. keine Verbindung), freundliche Meldung statt leerem Bildschirm
@@ -456,7 +456,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createGfx } from './vendor/gfx.js';
+import { createGfx } from './vendor/gfx.js?v=1222a';
 
 /* =====================================================================
    0. Texte laden
@@ -1250,6 +1250,39 @@ function polaroidMesh(img) {
   ph.rotation.x = -Math.PI / 2; ph.position.set(0, 0.025, -0.07); ph.scale.set(0.76, 0.76, 1);
   g.add(ph);
   return g;
+}
+/** Gerahmtes Familienfoto an der Wand (w × h ohne Rahmen, Vorderseite +z) */
+function wallPhoto(parent, img, x, y, z, ry, w, h, frame = 0x3a302c, mat = 0.07) {
+  const g = grp(parent, x, y, z, ry);
+  mk(G.box, frame, { sx: w + mat * 2 + 0.1, sy: h + mat * 2 + 0.1, sz: 0.07 }, g);
+  mk(G.box, 0xfffdf8, { z: 0.032, sx: w + mat * 2, sy: h + mat * 2, sz: 0.02, nocast: true }, g);
+  const ph = new THREE.Mesh(G.plane, new THREE.MeshBasicMaterial({ map: photoTex(img), color: 0xf4efe9 })); ph.position.z = 0.046; ph.scale.set(w, h, 1); g.add(ph);
+  return g;
+}
+/** Fotos an der Wand ansehen: eins nach dem anderen als Polaroid, danach stecken sie im Album */
+async function viewPhotos(list) {
+  const prev = game.input; game.input = false;
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const [n, cap] = list[i]; Sound.pick();
+      overlay(`<div class="polaroid wide"><img src="img/${n}.jpg" alt=""><div class="cap">${esc(cap)}</div></div><button class="softbtn ov-btn" id="ovNext">${i < list.length - 1 ? 'Nächstes Foto' : 'Zurück'}</button>`);
+      await waitBtn('#ovNext'); addPhoto(n);
+    }
+  } finally { closeOverlay(); game.input = prev; }
+}
+/** Zerklüfteter Berg mit Schneekappe (Farben je Ecke, kantig schattiert) */
+function rockPeak(parent, x, y, z, r, h, col, o = {}) {
+  const rnd = seeded(Math.round((x * 31 + z * 17 + h * 7) * 10) ^ 0x5a5a), SEG = 14, LV = 9, P = [], pos = [], cols = [];
+  const rock = new THREE.Color(col), dark = new THREE.Color(shadeHex(col, 0.78)), sn = new THREE.Color(0xffffff), meadow = new THREE.Color(o.foot ?? shadeHex(col, 0.92)), c = new THREE.Color();
+  const ribs = []; for (let i = 0; i < SEG; i++) ribs.push(0.8 + 0.34 * (i % 2) + (rnd() - 0.5) * 0.22);
+  const top = o.flat ? 0.2 : 0.02;
+  for (let j = 0; j <= LV; j++) { const k = j / LV, row = [], base = lerp(1, top, Math.pow(k, 0.82)); for (let i = 0; i < SEG; i++) { const a = (i + (j % 2) * 0.5) / SEG * Math.PI * 2, rr = r * base * lerp(1, ribs[i], Math.sin(Math.min(1, k * 1.15) * Math.PI * 0.9 + 0.12)) * (1 + (rnd() - 0.5) * 0.12); row.push(V3(Math.cos(a) * rr, k * h + (j && j < LV ? (rnd() - 0.5) * h * 0.05 : 0), Math.sin(a) * rr)); } P.push(row); }
+  const line = SEG_ => 0.6 + 0.09 * Math.sin(SEG_ * 2.3) + 0.05 * Math.sin(SEG_ * 5.1 + 1);
+  const tri = (a, b, d, i) => { const m = (a.y + b.y + d.y) / 3 / h; [a, b, d].forEach(v => pos.push(v.x, v.y, v.z)); if (m > line(i)) c.copy(sn).multiplyScalar(0.96 + rnd() * 0.05); else { c.copy(rock).lerp(dark, rnd() * 0.7); if (m < 0.2) c.lerp(meadow, 1 - m / 0.2); } for (let k = 0; k < 3; k++) cols.push(c.r, c.g, c.b); };
+  for (let j = 0; j < LV; j++) for (let i = 0; i < SEG; i++) { const i2 = (i + 1) % SEG, o1 = j % 2 ? P[j + 1][i2] : P[j + 1][i], A = P[j][i], B = P[j][i2]; if (j % 2) { tri(A, o1, B, i); tri(A, P[j + 1][i], o1, i); } else { tri(A, o1, B, i); tri(B, o1, P[j + 1][i2], i); } }
+  const cap = V3(0, h * (o.flat ? 1.0 : 1.03), 0); for (let i = 0; i < SEG; i++) tri(P[LV][i], cap, P[LV][(i + 1) % SEG], i);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
+  return mk(geo, M(0xffffff, { vc: true, flat: true }), { x, y, z, cast: !!o.cast, recv: true }, parent);
 }
 function lightString(parent, pts, n, colors, sag = 0.5) {
   const bulbs = new THREE.InstancedMesh(G.sphereLo, gfx.patchLamp(new THREE.MeshBasicMaterial({ color: 0xffffff })), n * (pts.length - 1));
@@ -2405,7 +2438,7 @@ function openLock() {
 
 /* ---------- Fotoalbum ---------- */
 const ALBUM_BASE = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'sommer', 'herz'];
-const ALBUM_ALL = ['bienen', ...ALBUM_BASE, 'u1', 'u2', 'u3', 'u4', 'finale'];
+const ALBUM_ALL = ['bienen', ...ALBUM_BASE, 'vier1', 'vier2', 'vier3', 'vier4', 'imker', 'team', 'u1', 'u2', 'u3', 'u4', 'finale'];
 function openAlbum() {
   return new Promise(res => {
     const got = new Set([...ALBUM_BASE, ...state.photos]);
@@ -2946,6 +2979,8 @@ BUILD.invita = (R) => {
   mk(G.box, 0x4a3a2a, { x: 0.1, y: -0.35, z: 0.07, sx: 0.08, sy: 0.5, sz: 0.01, nocast: true }, paint);
   for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.12 + (i % 7) * 0.07; mk(G.sphereLo, [0xe8c27a, 0xf2d99a, 0xd4a850][i % 3], { x: 0.1 + Math.cos(a) * r * 1.5, y: 0.12 + Math.sin(a) * r * 0.9, z: 0.075, sx: 0.12, sy: 0.09, sz: 0.012, nocast: true, mat: { emissive: 0xd4a850, ei: 0.25 } }, paint); }
   for (let i = 0; i < 9; i++) mk(G.box, 0xd4a850, { x: -1.0 + i * 0.25, y: -0.52, z: 0.07, sx: 0.03, sy: 0.16 + (i % 3) * 0.05, sz: 0.01, rz: (i % 2 - 0.5) * 0.3, nocast: true }, paint);
+  // Teambild von InVita
+  const team = wallPhoto(R, 'team.jpg', -2.5, 1.86, -5.58, 0, 1.75, 1.05, 0xc9a36a);
   // blauer Sessel unter dem Bild, zweiter grauer Ohrensessel mit Holztischchen und Kerze
   const teal = grp(R, -4.95, 0, -2.0, Math.PI / 2 - 0.2);
   mk(G.rbox, 0x3f7f8c, { y: 0.5, sx: 0.95, sy: 0.3, sz: 0.85 }, teal); mk(G.rbox, 0x3f7f8c, { y: 0.95, z: -0.36, sx: 0.95, sy: 0.8, sz: 0.22 }, teal);
@@ -2961,9 +2996,9 @@ BUILD.invita = (R) => {
   mk(G.cyl, 0xdfeee6, { y: 0.7, sx: 0.09, sy: 0.18, sz: 0.09, mat: { opacity: 0.7 } }, tt); mk(G.sphereLo, 0xffc46b, { y: 0.72, s: 0.04, mat: { basic: true }, nocast: true }, tt);
   addCollider(0.5, -1.9, 0.4);
   // Schild
-  const signG = grp(R, -2.0, 2.5, -5.58);
+  const signG = grp(R, -2.5, 3.0, -5.56);
   const sign = new THREE.Mesh(G.plane, textSign('InVita', { sub: 'Holistic Health', color: '#5f9c84', border: '#cfe6d8' }));
-  sign.scale.set(2.6, 1.02, 1); signG.add(sign);
+  sign.scale.set(2.1, 0.82, 1); signG.add(sign);
   // Liege
   const couch = grp(R, -2.8, 0, -3.9);
   mk(G.rboxS, 0xe9ecea, { y: 0.28, sx: 1.7, sy: 0.4, sz: 0.7 }, couch); mk(G.rboxS, 0xa9b5ad, { y: 0.14, sx: 1.72, sy: 0.16, sz: 0.72 }, couch); mk(G.rboxS, 0xe8d3b0, { y: 0.5, sx: 2.1, sy: 0.06, sz: 0.85 }, couch);
@@ -3044,6 +3079,7 @@ BUILD.invita = (R) => {
   updLights();
 
   // ---------- Hotspots ----------
+  hot('teambild', team, { hy: 0, r: 0.8, sy: 0.9, reach: 3.6, minor: true, act: async () => { await viewPhotos([['team', 'Das InVita-Team']]); } });
   hot('patientin', frauBerg.group, {
     kind: 'person', hy: 1.2, r: 1.0,
     act: async () => { await talk('frau_berg', flag('tee_gegeben') ? 'danach' : 'start'); },
@@ -3113,12 +3149,11 @@ BUILD.invita = (R) => {
 
 /* ---------- Ort 3: Berge ---------- */
 BUILD.berge = (R, opts = {}) => {
-  setSky('#a9d4f5', '#fdf0dc'); setMood({ base: 'tag', sunC: 0xffeccd, sunI: 0.6, sunDir: [-0.62, 0.95, 0.5] });
+  setSky('#a9d4f5', '#fdf0dc'); setMood({ base: 'tag', sunC: 0xffeccd, sunI: 0.6, sunDir: [-0.62, 0.95, 0.5], ridge: 1, peak: 1 });
   makeIsland(R, 11.5, 0xa8cf86, 0xb58f72, { rim: 0x9cc47a });
   addClouds(R, 0xffffff, 5, 19, 9);
   const mountain = (x, z, r, h, col, flat) => {
-    mk(new THREE.CylinderGeometry(flat ? 0.9 : 0.02, r, h, 9), col, { x, y: h / 2, z }, R);
-    mk(new THREE.CylinderGeometry(flat ? 0.95 : 0.02, r * 0.38, h * 0.36, 9), 0xffffff, { x, y: h - h * 0.18 + 0.01, z }, R);
+    rockPeak(R, x, 0, z, r, h, col, { flat, cast: true, foot: 0x9cc47a });
     addCollider(x, z, r * 0.9);
   };
   mountain(-6.2, -7.6, 3.6, 8.5, 0x9a9fb8);
@@ -3285,8 +3320,7 @@ BUILD.gipfel = (R) => {
   for (let i = 0; i < 6; i++) { const a = i * 1.1; mk(G.sphereLo, 0xffffff, { x: Math.cos(a) * 4.4, y: 0.05, z: Math.sin(a) * 4.4, sx: 0.9, sy: 0.12, sz: 0.6, cast: false }, R); }
   // ferne Gipfel und Wolken unterhalb
   [[-14, -10, 7, 0x9aa0bb], [12, -12, 8, 0x8f95b0], [-4, -16, 9, 0xa3a6bd], [16, 2, 6, 0x9aa0bb], [-16, 4, 6, 0x8f95b0]].forEach(([x, z, h, c]) => {
-    mk(G.coneLo, c, { x, y: -6 + h / 2, z, sx: 4, sy: h, sz: 4, cast: false }, R);
-    mk(G.coneLo, 0xffffff, { x, y: -6 + h - h * 0.16, z, sx: 1.5, sy: h * 0.33, sz: 1.5, cast: false }, R);
+    rockPeak(R, x, -6, z, 4.4, h, c);
   });
   addClouds(R, 0xffffff, 6, 11, -2.5);
   // Gipfelkreuz
@@ -3689,7 +3723,7 @@ const E = window.E = {
   Chibi, makeBee, CHAR, ALLCHARS, SPEAKERS, julia, jannis, lotti, lene, frauBerg, resi, klaus,
   makeIsland, addClouds, tree, fir, flowers, pumpkin, fence, textSign, polaroidMesh, lightString, particles, snowmanAt, carAt, setSky,
   // Grafik (neu): Stimmungen, Effekte, Qualität
-  gfx, setMood, shadeHex, water: gfx.water, smoke: gfx.smoke, glitter: gfx.glitter, lightPool: gfx.lightPool, halo: gfx.halo, blobShadow: gfx.blobShadow, setQuality: gfx.setQuality, startCamIntro,
+  wallPhoto, viewPhotos, rockPeak, gfx, setMood, shadeHex, water: gfx.water, smoke: gfx.smoke, glitter: gfx.glitter, lightPool: gfx.lightPool, halo: gfx.halo, blobShadow: gfx.blobShadow, setQuality: gfx.setQuality, startCamIntro,
   game, player, onUpdate, addCollider, tween, placeChar, walkTo, addInteract, disableInteract, enableInteract,
   hot, talk, dialog, choose, toast, banner, overlay, closeOverlay, waitBtn, burst, fadeOut, fadeIn, playScene,
   showPolaroid, showMiniPolaroid, showCertificate, showCollage, showVoucher, showEnd, openAlbum,

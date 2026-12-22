@@ -419,7 +419,7 @@ export default function install(E) {
   lcss.textContent = `
     #tLogo.legend { font-family: "Cochin", "Palatino", "Palatino Linotype", "Baskerville", Georgia, serif; }
     #tLogo.legend .crest { width: clamp(64px, 18vw, 92px); margin-bottom: 2px; }
-    #tLogo.legend .over { display: flex; align-items: center; gap: 12px; color: #ffe9a8; font-weight: 700; font-size: clamp(15px, 4.6vw, 24px); letter-spacing: .34em; text-transform: uppercase; text-shadow: 0 2px 0 #1b1640, 0 0 14px rgba(20,10,60,.9); padding-left: .34em; }
+    #tLogo.legend .over { display: flex; white-space: nowrap; align-items: center; gap: 12px; color: #ffe9a8; font-weight: 700; font-size: clamp(15px, 4.6vw, 24px); letter-spacing: .34em; text-transform: uppercase; text-shadow: 0 2px 0 #1b1640, 0 0 14px rgba(20,10,60,.9); padding-left: .34em; }
     #tLogo.legend .over span { width: clamp(18px, 7vw, 44px); height: 2px; background: linear-gradient(90deg, transparent, #ffe9a8); }
     #tLogo.legend .over span:last-child { transform: scaleX(-1); }
     #tLogo.legend .big { position: relative; font-weight: 700; font-size: clamp(88px, 26.5vw, 160px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; margin-top: 2px; }

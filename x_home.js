@@ -393,7 +393,15 @@ export default function install(E) {
     mk(G.box, 0xffffff, { x: -5.75, y: 0.3, z: -0.1, sx: 0.06, sy: 0.4, sz: 10.6, nocast: true }, R);
     mk(G.box, 0x3a302c, { y: 3.72, z: -5.4, sx: 12.0, sy: 0.24, sz: 0.5 }, R);               // Deckenbalken
     mk(G.box, 0x3a302c, { x: -5.8, y: 3.72, z: -0.1, sx: 0.5, sy: 0.24, sz: 11.0 }, R);
+    E.gfx.setIndoor();
     const tapete = grp(R, 1.2, 2.3, -5.3);
+    // Familienfotos: das große über dem Sofa, drei neben dem Fenster
+    const fotoGross = E.wallPhoto(R, 'vier1.jpg', -1.6, 2.35, -5.3, 0, 1.36, 1.02, 0x3a302c);
+    const fotoWand = grp(R, -5.74, 2.0, 1.22, Math.PI / 2);
+    E.wallPhoto(fotoWand, 'vier2.jpg', 0, 0.48, 0, 0, 0.96, 0.72, 0xb5652f, 0.05);
+    E.wallPhoto(fotoWand, 'vier3.jpg', -0.42, -0.42, 0, 0.0, 0.62, 0.35, 0x3a302c, 0.04);
+    E.wallPhoto(fotoWand, 'imker.jpg', 0.42, -0.42, 0, 0.0, 0.62, 0.35, 0x3a302c, 0.04);
+
 
     // Lichterkette an der Rückwand und über dem Fenster
     const warm = [0xffd98a, 0xffe7b0, 0xffc46b, 0xfff0c8];
@@ -675,6 +683,9 @@ export default function install(E) {
     // Deko
     E.hot('wz_tapete', tapete, { hy: 0, r: 1.3, sy: 0.9, reach: 3.4, minor: true });
     E.hot('wz_baum', tree, { hy: 2.0, r: 1.3, sy: 4.0, reach: 2.8, minor: true });
+    const FOTOS = [['vier1', 'Wir vier unterwegs'], ['vier2', 'Picknick im Bett'], ['vier3', 'Alle auf einem Sofa'], ['imker', 'Bienen und ihr Imker']];
+    E.hot('wz_foto_gross', fotoGross, { hy: 0, r: 0.8, sy: 1.2, reach: 3.4, minor: true, act: () => E.viewPhotos(FOTOS) });
+    E.hot('wz_fotowand', fotoWand, { hy: 0, r: 0.8, sy: 1.4, reach: 3.0, minor: true, act: () => E.viewPhotos([FOTOS[1], FOTOS[2], FOTOS[3], FOTOS[0]]) });
     E.hot('wz_lampe', lamp, { hy: 1.6, r: 0.6, sy: 2.5, reach: 2.6, minor: true });
     E.hot('wz_fenster', win, { hy: 0, r: 0.9, sy: 1.1, reach: 2.6, minor: true });
     E.hot('wz_spielkiste', box, { hy: 0.6, r: 0.7, sy: 1.5, reach: 2.4, minor: true });

@@ -394,6 +394,8 @@ export default function install(E) {
     [-0.75, 0.75].forEach(x => mk(G.box, 0x232326, { x, z: 0.08, sx: 0.08, sy: 1.85, sz: 0.03, nocast: true }, win));
     mk(G.cylLo, 0x8a8d92, { y: 1.25, z: 0.2, sx: 0.03, sy: 4.9, sz: 0.03, rz: PI / 2, nocast: true }, win);
     [-2.2, 0.75, 2.2].forEach(x => curtain(win, x, -0.1, 0.2, 2.6));
+    const oFoto = E.wallPhoto(R, 'vier4.jpg', -5.6, 2.1, 1.0, PI / 2, 1.2, 0.9, 0xa8323a);
+    E.hot('oo_foto', oFoto, { hy: 0, r: 0.8, sy: 1.1, reach: 3.2, minor: true, act: () => E.viewPhotos([['vier4', 'Grimasse muss sein']]) });
     E.hot('oo_fenster', win, { hy: 0, r: 1.2, sy: 1.3, reach: 3.2, minor: true });
     // Kaffeetisch
     const tb = grp(R, 0.6, 0, -0.4);
