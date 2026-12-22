@@ -1132,6 +1132,35 @@
     }
   });
 
+  // Lichtermeer: das Hauptthema in voller Länge, einmal durch (30 Takte)
+  def(Object.assign({}, PIECES.finale, { id: 'lichter', name: 'Lichtermeer', form: ['intro', 'A', 'B', 'A2', 'coda'] }));
+
+  // Geburtstagslied (gemeinfreie Melodie), danach eine ruhige Schleife, bis die Kerzen aus sind
+  def({
+    id: 'geburtstag', name: 'Zum Geburtstag', tr: 2, key: 'D-Dur', bpm: 104, beats: 3, vol: 0.95,
+    form: ['intro', 'lied', 'warte'],
+    sections: {
+      intro: { ch: 'C | G7', mel: '-:3 | -:2 G4:.75 G4:.25' },
+      lied: { ch: 'C | G | G7 | C | C | F | C:2 G7:1 | C', mel: 'A4 G4 C5 | B4:2 G4:.75 G4:.25 | A4 G4 D5 | C5:2 G4:.75 G4:.25 | G5 E5 C5:.5 C5:.5 | B4 A4 F5:.75 F5:.25 | E5 C5 D5 | C5:3' },
+      warte: { ch: 'C | Em | F | C | Am | Em | F | G7 | C | Em | F | C | Am | F | G7sus4 | G7' }
+    },
+    tracks: {
+      pno: { inst: 'piano', vol: 0.21, rev: 0.25, lp: 4500 }, lh: { inst: 'piano', vol: 0.13, rev: 0.22, lp: 2800, pan: -0.15 },
+      mbox: { inst: 'mbox', vol: 0.27, rev: 0.4, pan: 0.15 }, str: { inst: 'strings', vol: 0.026, rev: 0.5 },
+      fl: { inst: 'flute', vol: 0.045, rev: 0.45, breath: 0.6 }, vc: { inst: 'warm', vol: 0.075, rev: 0.4, pan: 0.2 },
+      bass: { inst: 'bass', vol: 0.26, rev: 0.07 }, shk: { inst: 'shaker', vol: 0.09, rev: 0.15, pan: 0.3 }, tri: { inst: 'tri', vol: 0.08, rev: 0.5 }
+    },
+    arr: function (B) {
+      if (B.sec === 'warte') { arp(B, 'mbox', 67, 3, [0, 1, 2, 1, 2, 1], 0.5, 0.35, 1.2); padCh(B, 'str', 55, 3, 0.45); return; }
+      B.mel('pno', { vel: 0.9, harm: 'pno', min: 1 });
+      if (B.sec === 'intro') { arp(B, 'lh', 52, 3, [0, 1, 2, 1, 2, 1], 0.5, 0.6, 1); padCh(B, 'str', 55, 3, 0.6); return; }
+      B.mel('fl', { oct: 1, vel: 0.75, leg: 0.95 }); if (B.i >= 4) { B.mel('mbox', { oct: 1, vel: 0.7 }); B.mel('vc', { vel: 0.6 }); }
+      padCh(B, 'str', 55, 3, 0.9); bassOn(B, 'bass', [0], 0.8, 36, 2.5);
+      B.chords.forEach(function (c) { var v = voicing(c.ch, 52, 3); for (var k = 1; k < 3; k++) if (k >= c.b && k < c.b + c.d) v.forEach(function (m) { B.note('lh', m, k, 0.6, 0.45); }); });
+      hits(B, 'shk', [[1, 1], [2, 0.8]], 0.8); if (B.i === 0 || B.i === 4 || B.last) B.hit('tri', 0, 0.7);
+    }
+  });
+
   def({
     id: 'default', name: 'Spaziergang', tr: 3, key: 'Es-Dur', bpm: 88, beats: 4, vol: 0.9,
     form: ['A', 'A2'],
@@ -1159,7 +1188,7 @@
     var c = eng.ctx, self = this;
     this.e = eng; this.p = piece; this.seq = new Seq(piece, eng.seed || (1 + Math.floor(Math.random() * 1e6)));
     this.spb = 60 / piece.bpm; this.sw = piece.swing || 0.5;
-    this.k = 0; this.barT = t0; this.q = []; this.dead = false; this.hum = mkRng(99 + (eng.seed || 0));
+    this.k = 0; this.barT = t0; this.t0 = t0; this.q = []; this.dead = false; this.hum = mkRng(99 + (eng.seed || 0));
     this.mix = c.createGain(); this.send = c.createGain();
     [this.mix.gain, this.send.gain].forEach(function (g) { g.value = 0; g.setValueAtTime(0, t0); g.linearRampToValueAtTime(eng.raw ? 1 : piece.vol, t0 + fadeIn); });
     this.mix.connect(eng.musicBus); this.send.connect(eng.musicSend);
@@ -1388,6 +1417,10 @@
       wanted = id == null ? null : String(id);
       if (ctx) begin();      // ohne AudioContext: gemerkt, startet bei der ersten Nutzergeste
     },
+    /** Sekunden seit Beginn des Stücks `id`, null solange es nicht klingt (für Szenen, die zur Musik geschnitten sind) */
+    pos: function (id) { return eng && running() && current === id && eng.player && eng.player.p.id === id ? ctx.currentTime - eng.player.t0 : null; },
+    /** Einzelner Ton über der Musik: name = Spur aus SFX_TRACKS, m = MIDI */
+    note: function (name, m, vel) { if (!eng || !running() || muted) return; try { eng.playNote(eng.sfxTrack(name), m, ctx.currentTime + 0.01, 1.2, vel || 0.6); } catch (e) {} },
     stop: function () { wanted = null; prepSeq++; if (eng) eng.stopMusic(); current = null; },
     setMuted: function (m) {
       m = !!m;

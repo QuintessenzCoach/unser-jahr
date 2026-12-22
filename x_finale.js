@@ -343,7 +343,7 @@ export default function install(E) {
       'Jannis: Das nächste Jahr wird unseres. Ich hab das im Gefühl. Und du weißt, dass ich sonst alles nachrechne.',
       'Julia: Und was machen wir jetzt?',
       'Jannis: Erst Kaffee. Dann nach Hause zu den Mädels. Und dann suchst du dir einen Termin aus, an dem das alles wirklich passiert.',
-      'Jannis: Ich liebe dich. Frohe Weihnachten. Und in drei Tagen feiern wir dich gleich noch einmal.'
+      'Jannis: Ich liebe dich. Frohe Weihnachten, und alles Gute zum Geburtstag, mein Herz.'
     ]
   };
   E.mergeStory(STORY);
@@ -1438,6 +1438,7 @@ export default function install(E) {
       await E.dialog(E.L('outro'));
       E.closeOverlay();
       st().done = true; E.saveState(true);
+      if (E.EXT.lichterFilm && !E.flag('lichter_gesehen')) await E.EXT.lichterFilm();
       E.showEnd();
     }
     return { start: [2.9, 3.0], bounds: { rect: [-3.9, 3.9, -0.3, 3.6] }, camDist: 14.5, camCenter: [-0.4, -1.0], bannerSmall: 'Nacht', music: 'hotel', onEnter: async () => { if (!st().done) await scene(); } };

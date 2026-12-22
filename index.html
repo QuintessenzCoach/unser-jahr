@@ -431,11 +431,11 @@
 <div id="loading"><div><span class="heartbeat">♥</span><br>Einen Moment, die Welt wird gebaut …</div></div>
 
 <!-- Texte vom Autor: muss VOR dem Spielcode geladen werden -->
-<script>window.BUILD_V = "1222e";</script>
-<script src="story2.js?v=1222e"></script>
-<script src="minigames.js?v=1222e"></script>
-<script src="music.js?v=1222e"></script>
-<script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_outtakes.js", "x_filme.js", "x_feel.js"];</script>
+<script>window.BUILD_V = "1222g";</script>
+<script src="story2.js?v=1222g"></script>
+<script src="minigames.js?v=1222g"></script>
+<script src="music.js?v=1222g"></script>
+<script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_outtakes.js", "x_filme.js", "x_momente.js", "x_feel.js"];</script>
 <script>
   // Falls Three.js nicht geladen werden kann (z. B. keine Verbindung), freundliche Meldung statt leerem Bildschirm
   setTimeout(function () {
@@ -456,7 +456,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createGfx } from './vendor/gfx.js?v=1222e';
+import { createGfx } from './vendor/gfx.js?v=1222g';
 
 /* =====================================================================
    0. Texte laden
@@ -3572,11 +3572,12 @@ BUILD.markt = (R) => {
       if (!known) {
         if (!await openLock()) return;
         setFlag('schloss_ok');
-        if (!giftReady()) { await playScene('kiste_zu_frueh', []); toast(giftWait() + ' Dein Stand ist gespeichert, bis dahin kannst du alles weiter erkunden.', 6000); return; }
+        if (!giftReady()) { await playScene('kiste_zu_frueh', []); if (EXT.lichter && !flag('lichter_gesehen')) await EXT.lichter(); toast(giftWait() + ' Dein Stand ist gespeichert, bis dahin kannst du alles weiter erkunden.', 6000); return; }
       } else if (!giftReady()) {
-        await playScene('kiste_wartet', []); toast(giftWait(), 4200); return;
+        await playScene('kiste_wartet', []); if (EXT.lichter && !flag('lichter_gesehen')) await EXT.lichter(); toast(giftWait(), 4200); return;
       }
       await playScene(known ? 'schloss_geburtstag' : 'schloss_offen', []);
+      if (EXT.geburtstag && !flag('geburtstag_gefeiert')) await EXT.geburtstag();
       await openGift();
       await finale();
     }
@@ -3675,7 +3676,8 @@ function showEnd() {
   $('hud').classList.add('hidden'); $('inv').classList.add('hidden'); $('useHint').classList.add('hidden');
   burst('rain', 30); clearInterval(rainTimer); rainTimer = setInterval(() => burst('rain', 4), 900);
   overlay(`<div class="endcard"><h2>Frohe Weihnachten</h2><p>und alles Liebe zum 27.12. ♥</p>
-    <div class="row"><button class="bigbtn" id="eV">Gutschein ansehen</button><button class="softbtn" id="eA">Fotoalbum</button><button class="softbtn" id="eH">Herzbuch</button><button class="softbtn" id="eW">Weiter erkunden</button><button class="softbtn" id="eR">Nochmal spielen</button></div></div>`);
+    <div class="row"><button class="bigbtn" id="eV">Gutschein ansehen</button><button class="softbtn" id="eA">Fotoalbum</button><button class="softbtn" id="eH">Herzbuch</button><button class="softbtn" id="eL">Lichtermeer</button><button class="softbtn" id="eW">Weiter erkunden</button><button class="softbtn" id="eR">Nochmal spielen</button></div></div>`);
+  $('eL').onclick = async () => { Sound.tap(); clearInterval(rainTimer); closeOverlay(); if (EXT.lichterFilm) await EXT.lichterFilm(); showEnd(); };
   $('eH').onclick = async () => { Sound.tap(); clearInterval(rainTimer); await openHearts(); showEnd(); };
   $('eW').onclick = async () => { Sound.tap(); clearInterval(rainTimer); closeOverlay(); await goPlace('hof'); toast('Alles bleibt offen: fehlende Herzbriefe und goldene Bienen kannst du in Ruhe noch suchen.', 5200); };
   $('eV').onclick = async () => { Sound.tap(); clearInterval(rainTimer); await showVoucher(true); showEnd(); };

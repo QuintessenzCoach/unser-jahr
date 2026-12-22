@@ -207,6 +207,6 @@ export default function install(E) {
   }
 
   E.EXT.onNewGame.push(introFlight);
-  E.introFlight = introFlight;
+  E.introFlight = introFlight; E.introLand = { build: buildLandscape, height };
   if (location.hash === '#flug') setTimeout(async () => { const t = document.getElementById('title'); if (t) t.classList.add('hidden'); await introFlight(); await E.goPlace(E.EXT.startPlace || 'hof'); }, 1500);
 }
