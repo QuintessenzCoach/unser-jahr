@@ -417,6 +417,7 @@ export default function install(E) {
     mk(G.rboxS, 0xffffff, { y: -0.92, z: 0.14, sx: 2.2, sy: 0.08, sz: 0.3 }, win);
     [-1, 1].forEach(s => mk(G.rboxS, 0xe9dcc6, { x: s * 1.25, y: -0.35, z: 0.14, sx: 0.5, sy: 2.6, sz: 0.14 }, win));
     mk(G.cylLo, 0x3a302c, { y: 1.02, z: 0.16, sx: 0.03, sy: 3.2, sz: 0.03, rz: Math.PI / 2 }, win);
+    E.gfx.shaft(R, -5.6, 2.0, -1.5, Math.PI / 2, 1.75, 1.45, { color: 0xffe9c8, strength: 0.13, slope: 0.62, slant: -0.25 });
     // Schneeflocken vor dem Fenster (kleine Punkte auf der Scheibe)
     const flakes = [];
     for (let i = 0; i < 9; i++) flakes.push(mk(G.sphereLo, 0xffffff, { x: -0.8 + (i % 5) * 0.4, y: -0.6 + (i * 0.37 % 1.2), z: 0.075, s: 0.03, nocast: true, mat: { basic: true } }, win));
@@ -450,7 +451,7 @@ export default function install(E) {
     const tree = grp(R, -4.2, 0, -3.9);
     mk(G.cyl, 0x8a5a3a, { y: 0.28, sx: 0.5, sy: 0.36, sz: 0.5 }, tree);
     mk(G.cyl, 0x7a5236, { y: 0.6, sx: 0.12, sy: 0.6, sz: 0.12 }, tree);
-    [[1.15, 1.25, 1.3], [1.85, 1.0, 1.15], [2.5, 0.75, 1.0], [3.05, 0.5, 0.85]].forEach(([y, r, h]) => mk(G.cone, 0x3f8f63, { y, sx: r, sy: h, sz: r }, tree));
+    [[1.15, 1.25, 1.3], [1.85, 1.0, 1.15], [2.5, 0.75, 1.0], [3.05, 0.5, 0.85]].forEach(([y, r, h]) => mk(E.tierGeo(13), E.M(0x3f8f63, { vc: true }), { y, sx: r, sy: h, sz: r }, tree));
     const star = mk(G.oct, 0xffd166, { y: 3.62, s: 0.2, mat: { emissive: 0xffc24a, ei: 0.9 } }, tree);
     const bcol = [0xe0483f, 0xffd166, 0x5b8fd6, 0xffffff, 0xf28bb3];
     const balls = new THREE.InstancedMesh(G.sphereLo, new THREE.MeshBasicMaterial({ color: 0xffffff }), 26);

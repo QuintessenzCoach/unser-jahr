@@ -85,7 +85,7 @@ function mixMood(out, a, b, k) {
 }
 
 const QUALITY = {
-  high: { dpr: 2, msaa: 4, shadow: 2048, shadowRadius: 3.2, post: true, tilt: true, mips: 4, fx: 1 },
+  high: { dpr: 2, msaa: 4, shadow: 2048, shadowRadius: 3.2, post: true, tilt: true, mips: 4, fx: 1, ao: true },
   mid: { dpr: 1.5, msaa: 2, shadow: 1024, shadowRadius: 2.0, post: true, tilt: false, mips: 3, fx: 0.7 },
   low: { dpr: 1.25, msaa: 0, shadow: 512, shadowRadius: 1.2, post: false, tilt: false, mips: 0, fx: 0.45 }
 };
@@ -147,7 +147,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     sh.uniforms.uTime = U.uTime; sh.uniforms.uWind = U.uWind; sh.uniforms.uRimColor = U.uRimColor; sh.uniforms.uRimStr = U.uRimStr;
     sh.uniforms.uMistColor = U.uMistColor; sh.uniforms.uMist = U.uMist; sh.uniforms.uGlow = U.uGlow;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGW;\nuniform float uTime;\nuniform float uWind;\n#ifdef GFX_WATER\nvarying vec2 vGUv;\n#endif')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGW;\nuniform float uTime;\nuniform float uWind;\n#if defined( GFX_WATER ) || defined( GFX_HAIR ) || defined( GFX_KNIT )\nvarying vec2 vGUv;\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec4 gWP = vec4( transformed, 1.0 );
         #ifdef USE_INSTANCING
@@ -160,16 +160,25 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
           gWP.xyz += vec3( sin( gP ) + 0.4 * sin( gP * 2.3 + 1.0 ), 0.0, cos( gP * 0.8 ) * 0.7 ) * ( uWind * float( GFX_WIND ) * gH );
           mvPosition = viewMatrix * gWP; gl_Position = projectionMatrix * mvPosition;
         #endif
-        #ifdef GFX_WATER
+        #if defined( GFX_WATER ) || defined( GFX_HAIR ) || defined( GFX_KNIT )
           vGUv = uv;
         #endif
         vGW = gWP.xyz;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vGW;\nuniform float uTime;\nuniform vec3 uRimColor;\nuniform float uRimStr;\nuniform vec3 uMistColor;\nuniform float uMist;\nuniform float uGlow;\n#ifdef GFX_WATER\nvarying vec2 vGUv;\n#endif
+      .replace('#include <common>', `#include <common>\nvarying vec3 vGW;\nuniform float uTime;\nuniform vec3 uRimColor;\nuniform float uRimStr;\nuniform vec3 uMistColor;\nuniform float uMist;\nuniform float uGlow;\n#if defined( GFX_WATER ) || defined( GFX_HAIR ) || defined( GFX_KNIT )\nvarying vec2 vGUv;\n#endif
         float gH2( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x ); }
         float gVN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); i += 137.0;
           return mix( mix( gH2( i ), gH2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gH2( i + vec2( 0.0, 1.0 ) ), gH2( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+        #ifdef GFX_HAIR
+          // Strähnen: feine Längsstreifen in der Haarfarbe
+          diffuseColor.rgb *= 0.90 + 0.24 * gVN( vec2( vGUv.x * 64.0, vGUv.y * 2.4 ) );
+        #endif
+        #ifdef GFX_KNIT
+          // Strickmuster: kleine Maschen in V-Form
+          { vec2 k = vGUv * vec2( float( GFX_KNIT ), float( GFX_KNIT ) * 0.42 ); float s = abs( fract( k.x ) - 0.5 ); float m = fract( k.y + s * 0.9 );
+            diffuseColor.rgb *= mix( 0.80, 1.05, smoothstep( 0.0, 0.3, m ) * smoothstep( 1.0, 0.7, m ) ) * ( 1.0 - 0.16 * smoothstep( 0.36, 0.5, s ) ); }
+        #endif
         #ifdef GFX_WATER
           float gSpark = 0.0;
           {
@@ -195,6 +204,36 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
           #ifdef GFX_WATER
             outgoingLight += vec3( 1.0, 0.98, 0.92 ) * gSpark * 1.1;
           #endif
+          #if NUM_DIR_LIGHTS > 0
+          {
+            vec3 gL = directionalLights[ 0 ].direction; vec3 gH = normalize( gL + gV );
+            float gLit = saturate( dot( reflectedLight.directDiffuse, vec3( 0.45 ) ) / max( dot( diffuseColor.rgb, vec3( 0.45 ) ), 0.05 ) );
+            #ifdef GFX_HAIR
+              // Glanzband quer über das Haar
+              vec3 gT = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz - gN * dot( gN, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) + 1e-4 );
+              float gTH = dot( gT, gH ) + ( gVN( vec2( vGUv.x * 40.0, 1.0 ) ) - 0.5 ) * 0.16;
+              float gBand = pow( max( 1.0 - gTH * gTH, 0.0 ), 26.0 ) * smoothstep( 0.0, 0.5, dot( gN, gH ) );
+              outgoingLight += ( diffuseColor.rgb * 1.3 + 0.10 ) * gBand * ( 0.12 + 0.42 * gLit );
+            #elif defined( GFX_SKIN )
+              // Haut: warmer Übergang zwischen Licht und Schatten, zarter Glanz
+              float gW = dot( gN, gL ); outgoingLight += vec3( 0.13, 0.030, 0.012 ) * smoothstep( -0.35, 0.15, gW ) * smoothstep( 0.75, 0.2, gW );
+              outgoingLight += vec3( 0.09, 0.08, 0.07 ) * pow( saturate( dot( gN, gH ) ), 22.0 ) * gLit;
+            #elif defined( GFX_KNIT )
+              outgoingLight += diffuseColor.rgb * pow( 1.0 - saturate( dot( gN, gV ) ), 2.0 ) * 0.22;
+            #else
+              // weicher Lichtfleck auf runden Formen, damit sie Volumen bekommen
+              vec3 gSp = pow( saturate( dot( gN, gH ) ), 30.0 ) * gLit * ( diffuseColor.rgb * 0.5 + 0.5 ) * 0.10;
+              outgoingLight += gSp;
+            #endif
+            #ifdef GFX_SNOW
+              // Schneekristalle, die beim Bewegen der Kamera aufblitzen
+              vec2 gC = floor( vGW.xz * 30.0 ); float gR = gH2( gC + 7.0 ); vec2 gO = fract( vGW.xz * 30.0 ) - 0.5;
+              float gTw = pow( 0.5 + 0.5 * sin( gR * 900.0 + dot( cameraPosition.xz, vec2( 2.3, 1.7 ) ) + uTime * ( 0.4 + gR ) ), 6.0 );
+              outgoingLight += vec3( 0.95, 0.98, 1.0 ) * step( 0.955, gR ) * smoothstep( 0.42, 0.08, length( gO ) ) * gTw * ( 0.25 + 0.9 * gLit );
+              outgoingLight *= mix( vec3( 0.93, 0.96, 1.03 ), vec3( 1.0 ), gLit );
+            #endif
+          }
+          #endif
           #ifndef GFX_WATER
           {
             // gemalte Flächen: sanfte Farbwolken, am Boden stärker; unten an Wänden und Figuren ein weicher Bodenschatten
@@ -215,6 +254,10 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     m.defines = Object.assign(m.defines || {}, {});
     if (flags.wind) m.defines.GFX_WIND = Number(flags.wind).toFixed(4);
     if (flags.water) m.defines.GFX_WATER = '';
+    if (flags.hair) m.defines.GFX_HAIR = '';
+    if (flags.skin) m.defines.GFX_SKIN = '';
+    if (flags.snow) m.defines.GFX_SNOW = '';
+    if (flags.knit) m.defines.GFX_KNIT = Number(flags.knit).toFixed(1);
     m.onBeforeCompile = toonCompile;
     return m;
   }
@@ -295,7 +338,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
             if ( i > 0 ) { float q = x * ( 105.0 - 30.0 * k ); float tr = h21( vec2( floor( q ), k ) ); top += ( 1.0 - uPeak ) * step( 0.42, tr ) * ( 0.008 + 0.014 * tr ) * ( 0.55 + 0.45 * k ) * max( 0.0, 1.0 - abs( fract( q ) - 0.5 ) * 2.3 ); }
             float inside = smoothstep( 0.0, 0.0035, top - uv.y );
             vec3 base = mix( uBot, uTop, 0.62 + 0.1 * k ) * mix( vec3( 1.0 ), vec3( 0.70, 0.76, 0.90 ), 0.62 + 0.24 * k );
-            float snow = uPeak * smoothstep( 0.062, 0.05, top - uv.y + 0.05 * vn( vec2( x * 24.0 + uv.y * 14.0, uv.y * 18.0 ) ) );
+            float snow = uPeak * smoothstep( -0.006, 0.012, uv.y - ( 0.80 - 0.06 * k ) - 0.012 + 0.075 * ( vn( vec2( x * 34.0 + uv.y * 20.0, uv.y * 26.0 ) ) - 0.45 ) );
             base = mix( base, mix( uBot, vec3( 1.0 ), 0.6 ), snow * 0.75 );
             float mist = smoothstep( 0.02, 0.24, top - uv.y );
             col = mix( col, mix( base, uBot, mist * 0.94 ), inside * uRidge );
@@ -437,14 +480,44 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uW;
     void main(){ vec3 c = texture2D( tSrc, vUv + uTexel * vec2( -1.0, -1.0 ) ).rgb + texture2D( tSrc, vUv + uTexel * vec2( 1.0, -1.0 ) ).rgb + texture2D( tSrc, vUv + uTexel * vec2( -1.0, 1.0 ) ).rgb + texture2D( tSrc, vUv + uTexel * vec2( 1.0, 1.0 ) ).rgb;
       gl_FragColor = vec4( c * 0.25 * uW, 1.0 ); }`, { blending: THREE.AdditiveBlending, transparent: true });
+  /* Tiefenschatten: aus dem Tiefenbild berechnete weiche Schatten in Ecken, unter Dächern, zwischen Figuren (halbe Auflösung, 8-Bit-Ziel) */
+  const aoMat = mkPass({ tDepth: { value: null }, uP: { value: new THREE.Vector4() }, uT: { value: new THREE.Vector2() } }, `
+    varying vec2 vUv; uniform highp sampler2D tDepth; uniform vec4 uP; uniform vec2 uT;
+    vec3 vp( vec2 uv ) { float d = texture2D( tDepth, uv ).x; float z = uP.z * uP.w / ( ( uP.w - uP.z ) * d - uP.w ); return vec3( ( uv * 2.0 - 1.0 ) * uP.xy * - z, z ); }
+    void main() {
+      vec3 P = vp( vUv );
+      if ( P.z < - 60.0 ) { gl_FragColor = vec4( 1.0 ); return; }
+      vec3 r = vp( vUv + vec2( uT.x, 0.0 ) ) - P, l = P - vp( vUv - vec2( uT.x, 0.0 ) ), u = vp( vUv + vec2( 0.0, uT.y ) ) - P, d = P - vp( vUv - vec2( 0.0, uT.y ) );
+      vec3 n = cross( abs( r.z ) < abs( l.z ) ? r : l, abs( u.z ) < abs( d.z ) ? u : d ); float nl = length( n );
+      if ( !( nl > 1e-9 ) ) { gl_FragColor = vec4( 1.0 ); return; }
+      n /= nl;
+      const float R = 0.75; vec2 rad = R / ( - P.z * 2.0 * uP.xy );
+      float a = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+      float sum = 0.0;
+      for ( int i = 0; i < 11; i++ ) {
+        float k = ( float( i ) + 0.3 + 0.7 * a ) / 11.0; float th = ( float( i ) * 2.39996 + a * 6.28318 );
+        vec3 v = vp( vUv + vec2( cos( th ), sin( th ) ) * rad * k ) - P;
+        float vv = dot( v, v ), vn = dot( v, n ) - 0.025 - 0.0012 * - P.z; float f = max( R * R - vv, 0.0 );
+        sum += f * f * f * max( vn / ( vv + 0.012 ), 0.0 );
+      }
+      float ao = clamp( 1.0 - sum * 5.0 / ( R * R * R * R * R * R * 11.0 ) * 0.62, 0.0, 1.0 );
+      gl_FragColor = vec4( ao, clamp( - P.z / 64.0, 0.0, 1.0 ), 0.0, 1.0 );
+    }`);
+  const aoBlur = mkPass({ tSrc: { value: null }, uT: { value: new THREE.Vector2() } }, `
+    varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uT;
+    void main() {
+      vec2 c = texture2D( tSrc, vUv ).xy; float s = c.x, w = 1.0;
+      for ( int y = -1; y <= 1; y++ ) for ( int x = -1; x <= 1; x++ ) { if ( x == 0 && y == 0 ) continue; vec2 q = texture2D( tSrc, vUv + vec2( float( x ), float( y ) ) * 1.5 * uT ).xy; float k = max( 0.0, 1.0 - abs( q.y - c.y ) * 90.0 ); s += q.x * k; w += k; }
+      gl_FragColor = vec4( s / w, c.y, 0.0, 1.0 );
+    }`);
   const finalMat = mkPass({
     tMain: { value: null }, tHalf: { value: null }, tQuarter: { value: null }, tBloom: { value: null }, uQTexel: { value: new THREE.Vector2() },
     uBloom: { value: 0.4 }, uTilt: { value: 0.9 }, uTiltOn: { value: 1 }, uFocusY: { value: 0.47 }, uExposure: { value: 1 }, uSat: { value: 1.05 }, uContrast: { value: 1.04 },
-    uShTint: { value: new THREE.Color(1, 1, 1) }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uVig: { value: 0.25 }, uVigC: { value: new THREE.Color(0x4a4a78) }, uAspect: { value: 1 }, uFx: { value: 0 }, uTx: { value: new THREE.Vector2() }
+    uShTint: { value: new THREE.Color(1, 1, 1) }, uHiTint: { value: new THREE.Color(1, 1, 1) }, uVig: { value: 0.25 }, uVigC: { value: new THREE.Color(0x4a4a78) }, uAspect: { value: 1 }, uFx: { value: 0 }, uTx: { value: new THREE.Vector2() }, tAo: { value: null }, uAo: { value: 0 }
   }, `
     varying vec2 vUv; uniform sampler2D tMain; uniform sampler2D tHalf; uniform sampler2D tQuarter; uniform sampler2D tBloom; uniform vec2 uQTexel;
     uniform float uBloom; uniform float uTilt; uniform float uTiltOn; uniform float uFocusY; uniform float uExposure; uniform float uSat; uniform float uContrast;
-    uniform vec3 uShTint; uniform vec3 uHiTint; uniform float uVig; uniform vec3 uVigC; uniform float uAspect; uniform float uFx; uniform vec2 uTx;
+    uniform vec3 uShTint; uniform vec3 uHiTint; uniform float uVig; uniform vec3 uVigC; uniform float uAspect; uniform float uFx; uniform vec2 uTx; uniform sampler2D tAo; uniform float uAo;
     ${TONE_GLSL}
     float gL( vec3 c ) { return sqrt( clamp( dot( c, vec3( 0.299, 0.587, 0.114 ) ), 0.0, 1.0 ) ); }
     vec3 gfxAA( vec3 c ) {
@@ -469,6 +542,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
           c = mix( c, h, min( k * 2.0, 1.0 ) ); c = mix( c, q, clamp( k * 2.0 - 1.0, 0.0, 1.0 ) );
         }
       }
+      if ( uAo > 0.0 ) { float ao = texture2D( tAo, vUv ).r; float lm = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c *= mix( vec3( 1.0 ), vec3( 0.42, 0.36, 0.56 ), ( 1.0 - ao ) * uAo * ( 1.0 - smoothstep( 1.1, 1.9, lm ) ) ); }
       vec3 bl = texture2D( tBloom, vUv ).rgb; if ( !( bl.r >= 0.0 && bl.r < 64.0 ) ) bl.r = 0.0; if ( !( bl.g >= 0.0 && bl.g < 64.0 ) ) bl.g = 0.0; if ( !( bl.b >= 0.0 && bl.b < 64.0 ) ) bl.b = 0.0;
       c += bl * uBloom;
       if ( !( c.r >= 0.0 ) ) c.r = 0.0; if ( !( c.g >= 0.0 ) ) c.g = 0.0; if ( !( c.b >= 0.0 ) ) c.b = 0.0;
@@ -491,7 +565,8 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     return !!(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
   }
   function disposePost() {
-    [post.main, post.half, post.quarter, ...post.mips].forEach(t => t && t.dispose());
+    if (post.main && post.main.depthTexture) post.main.depthTexture.dispose();
+    [post.main, post.half, post.quarter, post.ao, post.ao2, ...post.mips].forEach(t => t && t.dispose()); post.ao = post.ao2 = null;
     post.main = post.half = post.quarter = null; post.mips = []; post.ok = false;
   }
   function buildPost(w, h) {
@@ -506,6 +581,11 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     post.half = new THREE.WebGLRenderTarget(...sz(2), opt);
     post.quarter = new THREE.WebGLRenderTarget(...sz(4), opt);
     for (let i = 0; i < q.mips; i++) post.mips.push(new THREE.WebGLRenderTarget(...sz(4 << i), opt));
+    if (q.ao && !gfx.noAo) {
+      const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); dt.minFilter = dt.magFilter = THREE.NearestFilter; post.main.depthTexture = dt;
+      const o8 = { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false };
+      post.ao = new THREE.WebGLRenderTarget(...sz(2), o8); post.ao2 = new THREE.WebGLRenderTarget(...sz(2), o8);
+    }
     post.w = w; post.h = h; finalMat.uniforms.uFx.value = samples ? 0 : 1; finalMat.uniforms.uTx.value.set(1 / w, 1 / h);
     // Prüfen, ob das Gerät in Float-Ziele rendern kann, sonst still auf "niedrig"
     try {
@@ -516,6 +596,8 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
       renderer.setRenderTarget(null);
       post.ok = okMain && okHalf;
     } catch (e) { post.ok = false; renderer.setRenderTarget(null); }
+    // Klappt es nur mit dem Tiefenbild nicht, noch einmal ohne Tiefenschatten
+    if (!post.ok && q.ao && !gfx.noAo) { gfx.noAo = true; return buildPost(w, h); }
     if (!post.ok) { disposePost(); gfx.postUnsupported = true; }
   }
   function pass(mat, target) { fsMesh.material = mat; renderer.setRenderTarget(target); renderer.render(fsMesh, fsCam); }
@@ -537,6 +619,12 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     }
     renderer.autoClear = true;
     const f = finalMat.uniforms;
+    if (post.ao) {
+      const a = aoMat.uniforms, ty = 1 / camera.projectionMatrix.elements[5], tx = 1 / camera.projectionMatrix.elements[0];
+      a.tDepth.value = post.main.depthTexture; a.uP.value.set(tx, ty, camera.near, camera.far); a.uT.value.set(1 / post.w, 1 / post.h).multiplyScalar(1.5); pass(aoMat, post.ao);
+      aoBlur.uniforms.tSrc.value = post.ao.texture; aoBlur.uniforms.uT.value.set(1 / post.ao.width, 1 / post.ao.height); pass(aoBlur, post.ao2);
+      f.tAo.value = post.ao2.texture; f.uAo.value = scene.fog ? 0.6 : 1.0;
+    } else f.uAo.value = 0;
     f.tMain.value = post.main.texture; f.tHalf.value = post.half.texture; f.tQuarter.value = post.quarter.texture; f.tBloom.value = mips[0].texture;
     f.uQTexel.value.set(1 / post.quarter.width, 1 / post.quarter.height); f.uAspect.value = post.w / post.h; f.uTiltOn.value = q.tilt ? 1 : 0;
     if (focus) { focusV.copy(focus).project(camera); f.uFocusY.value = lerp(f.uFocusY.value, clamp(focusV.y * 0.5 + 0.5, 0.36, 0.6), 0.08); }
@@ -583,6 +671,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
       // gleiche Framezeit um 33 ms vor und nach dem Absenken: der Browser drosselt (Stromsparmodus), weiteres Absenken hilft nicht
       if (adapt.prevAvg && Math.abs(avg - adapt.prevAvg) < avg * 0.08 && avg > 30 && avg < 37) { adapt.capped = true; return; }
       adapt.prevAvg = avg; adapt.bad = 0; adapt.grace = 2.5;
+      if (gfx.quality === 'high' && post.ao) { gfx.noAo = true; applyQuality(); return; } // zuerst nur die Tiefenschatten weglassen, das Bild bleibt scharf
       gfx.quality = Q_ORDER[Math.min(Q_ORDER.indexOf(gfx.quality) + 1, 2)];
       applyQuality();
     }
@@ -792,6 +881,27 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     const s = new THREE.Sprite(sm); s.position.set(x, y, z); s.scale.setScalar(size); s.name = 'gfxHalo'; s.renderOrder = 3; if (parent) parent.add(s);
     return s;
   }
+  /** Lichtbahn aus einem Fenster: schräge, weich auslaufende Lichtflächen. Gruppe zeigt mit +z in den Raum. y = Fenstermitte, slant = seitliche Neigung */
+  const shaftTex = canvasTex(64, 128, (g, w, h) => {
+    const im = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = x / (w - 1), v = y / (h - 1), e = smooth(0, 0.2, u) * smooth(1, 0.8, u), st = 0.72 + 0.28 * Math.sin(u * 17 + Math.sin(u * 41) * 0.8);
+      const k = e * st * Math.pow(1 - v, 1.35) * smooth(0, 0.05, v), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.round(k * 255); im.data[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  });
+  function shaft(parent, x, y, z, ry, w, h, opts = {}) {
+    const N = 4, slope = opts.slope ?? 0.75, slant = opts.slant ?? 0.25, floor = opts.floor ?? 0.12, pos = [], uv = [], idx = [];
+    for (let i = 0; i < N; i++) {
+      const y0 = h * ((i + 0.5) / N - 0.5), L = Math.min((y + y0 - floor) / slope, opts.max ?? 6), b = i * 4;
+      pos.push(-w / 2, y0, 0, w / 2, y0, 0, -w / 2 + slant * L, y0 - slope * L, L, w / 2 + slant * L, y0 - slope * L, L); uv.push(0, 1, 1, 1, 0, 0, 1, 0); idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const mat = new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+    mat.color.set(opts.color ?? 0xffe6b8).multiplyScalar((opts.strength ?? 0.12) * 2.6);
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.renderOrder = 4; m.name = 'gfxShaft'; m.userData.gfxDeco = true; if (parent) parent.add(m);
+    return m;
+  }
   /** Wasserfläche (Ellipse rx, rz) mit sanften Wellen, Schaumrand und Glitzern */
   function water(parent, x, z, rx, rz, opts = {}) {
     const geo = new THREE.CircleGeometry(1, 48); geo.rotateX(-PI / 2);
@@ -799,7 +909,7 @@ export function createGfx({ renderer, scene, camera, sun, hemi }) {
     m.position.set(x, opts.y ?? 0.06, z); m.scale.set(rx, 1, rz ?? rx); m.receiveShadow = true; m.name = 'gfxWater'; if (parent) parent.add(m);
     return m;
   }
-  Object.assign(gfx, { particles, glitter, smoke, blobShadow, lightPool, halo, water, puffs });
+  Object.assign(gfx, { particles, glitter, smoke, blobShadow, lightPool, halo, water, shaft, puffs });
 
   /* ---------- pro Frame ---------- */
   gfx.update = (dt, t, yaw = 0) => { U.uTime.value = t; skyU.uYaw.value = yaw; if (mood.t < 1) { mood.t = Math.min(1, mood.t + dt / mood.dur); const k = mood.t; mixMood(mood.base, mood.from, mood.to, k * k * (3 - 2 * k)); applyMood(); } };

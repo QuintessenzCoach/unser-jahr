@@ -168,7 +168,7 @@ export default function install(E) {
     // die große Tanne
     const T = grp(R, 2.6, 0, -2.2);
     mk(G.cylLo, 0x8a5a3a, { y: 0.4, sx: 0.28, sy: 0.8, sz: 0.28 }, T);
-    [[1.9, 2.0, 1.5], [1.5, 1.8, 2.7], [1.1, 1.6, 3.8], [0.7, 1.4, 4.8]].forEach(([r, h, y]) => { mk(G.cone, 0x3f8a66, { y, sx: r, sy: h, sz: r }, T); mk(G.cone, 0xffffff, { y: y + h * 0.22, sx: r * 0.62, sy: h * 0.56, sz: r * 0.62, nocast: true }, T); });
+    [[1.9, 2.0, 1.5], [1.5, 1.8, 2.7], [1.1, 1.6, 3.8], [0.7, 1.4, 4.8]].forEach(([r, h, y]) => { mk(E.tierGeo(13), E.M(0x3f8a66, { vc: true }), { y, sx: r, sy: h, sz: r }, T); mk(E.tierGeo(13), E.M(0xffffff, { vc: true }), { y: y + h * 0.22, sx: r * 0.62, sy: h * 0.56, sz: r * 0.62, nocast: true }, T); });
     E.addCollider(2.6, -2.2, 1.3);
     const lights = grp(T), cols = [0xffd166, 0xff7f9a, 0x8fd8ff, 0xb8f0a0, 0xffffff];
     for (let i = 0; i < 46; i++) { const k = i / 45, a = k * PI * 9, y = 0.9 + k * 4.3, r = 1.85 * (1 - k * 0.78) + 0.12; mk(G.sphereLo, glow(cols[i % 5]), { x: Math.cos(a) * r, y, z: Math.sin(a) * r, s: 0.075, nocast: true }, lights); }
@@ -394,6 +394,7 @@ export default function install(E) {
     [-0.75, 0.75].forEach(x => mk(G.box, 0x232326, { x, z: 0.08, sx: 0.08, sy: 1.85, sz: 0.03, nocast: true }, win));
     mk(G.cylLo, 0x8a8d92, { y: 1.25, z: 0.2, sx: 0.03, sy: 4.9, sz: 0.03, rz: PI / 2, nocast: true }, win);
     [-2.2, 0.75, 2.2].forEach(x => curtain(win, x, -0.1, 0.2, 2.6));
+    E.gfx.shaft(R, 1.5, 2.1, -4.95, 0, 4.0, 1.8, { color: 0xfff0d2, strength: 0.11, slope: 0.7, slant: -0.25 });
     const oFoto = E.wallPhoto(R, 'vier4.jpg', -5.6, 2.1, 1.0, PI / 2, 1.2, 0.9, 0xa8323a);
     E.hot('oo_foto', oFoto, { hy: 0, r: 0.8, sy: 1.1, reach: 3.2, minor: true, act: () => E.viewPhotos([['vier4', 'Grimasse muss sein']]) });
     E.hot('oo_fenster', win, { hy: 0, r: 1.2, sy: 1.3, reach: 3.2, minor: true });
@@ -442,7 +443,7 @@ export default function install(E) {
     mk(G.rbox, 0x1f1f22, { y: 0.55, sx: 1.2, sy: 0.45, sz: 1.15 }, se); mk(G.rbox, 0x26262a, { y: 1.15, z: -0.48, sx: 1.2, sy: 1.2, sz: 0.36, rx: -0.15 }, se); [-0.62, 0.62].forEach(x => { mk(G.rbox, 0x2c2c30, { x, y: 0.8, sx: 0.22, sy: 0.5, sz: 1.05 }, se); mk(G.rboxS, 0xd5d8dd, { x: x * 0.85, y: 0.12, z: 0.05, sx: 0.07, sy: 0.07, sz: 1.3 }, se); });
     E.addCollider(-4.2, -0.6, 0.95); E.hot('oo_sessel', se, { hy: 0.8, r: 0.9, sy: 2.0, reach: 2.4, minor: true });
     const bt = grp(R, 4.4, 0, -3.9);
-    mk(G.cyl, 0xb0483f, { y: 0.2, sx: 0.35, sy: 0.4, sz: 0.35 }, bt); [[0.75, 1.0, 0.9], [0.55, 0.9, 1.6], [0.35, 0.8, 2.2]].forEach(([r, h, y]) => mk(G.cone, 0x4a9a70, { y, sx: r, sy: h, sz: r }, bt));
+    mk(G.cyl, 0xb0483f, { y: 0.2, sx: 0.35, sy: 0.4, sz: 0.35 }, bt); [[0.75, 1.0, 0.9], [0.55, 0.9, 1.6], [0.35, 0.8, 2.2]].forEach(([r, h, y]) => mk(E.tierGeo(13), E.M(0x4a9a70, { vc: true }), { y, sx: r, sy: h, sz: r }, bt));
     for (let i = 0; i < 14; i++) { const k = i / 13, a = k * PI * 5, y = 0.7 + k * 1.7, r = 0.7 * (1 - k * 0.7); mk(G.sphereLo, glow([0xffe9a8, 0xff9fb5, 0xffffff][i % 3]), { x: Math.cos(a) * r, y, z: Math.sin(a) * r, s: 0.05, nocast: true }, bt); }
     mk(G.oct, glow(0xffd76a), { y: 2.72, sx: 0.14, sy: 0.18, sz: 0.05, nocast: true }, bt);
     E.addCollider(4.4, -3.9, 0.8); E.hot('oo_baum', bt, { hy: 1.2, r: 0.9, sy: 3.0, reach: 2.6, minor: true });

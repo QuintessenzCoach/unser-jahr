@@ -431,10 +431,10 @@
 <div id="loading"><div><span class="heartbeat">♥</span><br>Einen Moment, die Welt wird gebaut …</div></div>
 
 <!-- Texte vom Autor: muss VOR dem Spielcode geladen werden -->
-<script>window.BUILD_V = "1222b";</script>
-<script src="story2.js?v=1222b"></script>
-<script src="minigames.js?v=1222b"></script>
-<script src="music.js?v=1222b"></script>
+<script>window.BUILD_V = "1222c";</script>
+<script src="story2.js?v=1222c"></script>
+<script src="minigames.js?v=1222c"></script>
+<script src="music.js?v=1222c"></script>
 <script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_feel.js"];</script>
 <script>
   // Falls Three.js nicht geladen werden kann (z. B. keine Verbindung), freundliche Meldung statt leerem Bildschirm
@@ -456,7 +456,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createGfx } from './vendor/gfx.js?v=1222b';
+import { createGfx } from './vendor/gfx.js?v=1222c';
 
 /* =====================================================================
    0. Texte laden
@@ -588,7 +588,7 @@ function M(color, opts = {}) {
   if (opts.basic) {
     m = new THREE.MeshBasicMaterial({ color, transparent: !!opts.opacity, opacity: opts.opacity ?? 1, side: opts.side ?? THREE.FrontSide, depthWrite: opts.depthWrite ?? true });
     if (!opts.opacity) gfx.patchLamp(m); // deckende Basic-Farben sind Lämpchen und Glanzpunkte: leuchten je nach Stimmung
-  } else m = gfx.toon({ color, transparent: opts.opacity !== undefined, opacity: opts.opacity ?? 1, side: opts.side ?? THREE.FrontSide, emissive: opts.emissive ?? 0x000000, emissiveIntensity: opts.ei ?? 1, vertexColors: !!opts.vc, depthWrite: opts.depthWrite ?? true }, { wind: opts.wind, water: opts.water });
+  } else m = gfx.toon({ color, transparent: opts.opacity !== undefined, opacity: opts.opacity ?? 1, side: opts.side ?? THREE.FrontSide, emissive: opts.emissive ?? 0x000000, emissiveIntensity: opts.ei ?? 1, vertexColors: !!opts.vc, depthWrite: opts.depthWrite ?? true }, { wind: opts.wind, water: opts.water, hair: opts.hair, knit: opts.knit, snow: opts.snow, skin: color === 0xf8d9c4 });
   if (opts.flat && !opts.basic) m.flatShading = true;
   matCache.set(key, m); return m;
 }
@@ -605,6 +605,7 @@ const G = {
   rboxS: new RoundedBoxGeometry(1, 1, 1, 2, 0.06),
   plane: new THREE.PlaneGeometry(1, 1),
   circle: new THREE.CircleGeometry(1, 24),
+  disc: new THREE.CylinderGeometry(1, 1, 1, 40),
   oct: new THREE.OctahedronGeometry(1, 0),
   rock: new THREE.IcosahedronGeometry(1, 0),
   torus: new THREE.TorusGeometry(1, 0.1, 8, 28),
@@ -617,6 +618,8 @@ function capsule(r, l) { const k = r + ':' + l; if (!capsCache.has(k)) capsCache
 
 /** Mesh erzeugen und hinzufügen */
 function mk(geo, color, o = {}, parent) {
+  // flache Scheiben (Wege, Flecken, Trittsteine) bekommen eine runde statt achteckige Kante
+  if (geo === G.cylLo && o.sy !== undefined && o.sy <= 0.08 && Math.max(o.sx || 1, o.sz || 1) >= 0.2) geo = G.disc;
   const m = new THREE.Mesh(geo, typeof color === 'object' ? color : M(color, o.mat || {}));
   m.position.set(o.x || 0, o.y || 0, o.z || 0);
   if (o.s !== undefined) m.scale.setScalar(o.s);
@@ -751,7 +754,7 @@ class Chibi {
 
     this.hairGroup = grp(H);
     this.buildHair(o);
-    if (o.hairStyle) mk(CH_GEO.shine, shadeHex(o.hair, 1.28), { y: 0.56, z: 0.02, rx: -1.05, rz: Math.PI / 2 - 0.75, nocast: true }, this.hairGroup);
+    if (o.hairStyle && gfx.quality === 'low') mk(CH_GEO.shine, shadeHex(o.hair, 1.28), { y: 0.56, z: 0.02, rx: -1.05, rz: Math.PI / 2 - 0.75, nocast: true }, this.hairGroup);
     if (o.glasses) this.buildGlasses(o.glassesColor || 0x3a2d33);
     if (o.beard) this.buildBeard();
     if (o.mustache) {
@@ -782,6 +785,13 @@ class Chibi {
     mk(new THREE.TorusGeometry(0.22, 0.085, 8, 20), o.scarf || 0xf3c25a, { y: 1.2, rx: Math.PI / 2 }, this.winter);
     mk(capsule(0.07, 0.25), o.scarf || 0xf3c25a, { x: 0.12, y: 1.0, z: 0.22, rz: 0.2 }, this.winter);
     mk(G.rboxS, shadeHex(o.scarf || 0xf3c25a, 0.86), { x: 0.14, y: 0.82, z: 0.235, sx: 0.15, sy: 0.05, sz: 0.1, rz: 0.2, nocast: true }, this.winter);
+
+    // Nase, Haarglanz, Strick
+    mk(G.sphere, 0xf2c4ac, { y: 0.375, z: 0.525, sx: 0.04, sy: 0.032, sz: 0.035, nocast: true }, H);
+    const hairMats = new Set([o.hair, o.beardColor].filter(c => c !== undefined).map(c => M(c))); if (this.beardHex !== undefined) hairMats.add(M(this.beardHex));
+    H.traverse(m => { if (m.isMesh && hairMats.has(m.material)) m.material = M(m.material.color.getHex(), { hair: true }); });
+    const knit = (m, n) => { if (m.isMesh && m.material.isMeshToonMaterial) m.material = M(m.material.color.getHex(), { knit: n }); };
+    this.winterHat.children.forEach((m, i) => { if (m !== this.pom) knit(m, i ? 46 : 30); }); this.winter.children.forEach(m => knit(m, 26));
 
     this.group.traverse(m => { if (m.isMesh) m.userData.orig = m.material; });
   }
@@ -858,7 +868,7 @@ class Chibi {
   }
   buildBeard() {
     // Bart etwas heller als das Haar und schmaler, damit Wangen und Gesicht auf Spieldistanz lesbar bleiben
-    const H = this.head, c = this.o.beardColor || new THREE.Color(this.o.hair).lerp(new THREE.Color(0xd9b08a), 0.28).getHex();
+    const H = this.head, c = this.o.beardColor || new THREE.Color(this.o.hair).lerp(new THREE.Color(0xd9b08a), 0.28).getHex(); this.beardHex = c;
     const beard = new THREE.SphereGeometry(0.5, 22, 14, 0, Math.PI * 2, Math.PI * 0.6, Math.PI * 0.4);
     mk(beard, c, { y: 0.47, z: 0.07, sx: 1.02, sy: 1.0, sz: 0.95 }, H);
     mk(G.sphere, c, { y: 0.06, z: 0.3, sx: 0.28, sy: 0.18, sz: 0.2 }, H);
@@ -998,23 +1008,28 @@ function makeBee(scale = 1) {
    ===================================================================== */
 const DECO_GEO = (() => {
   // Grasbüschel: drei schmale Halme in einer Geometrie
-  const parts = [[0, 0, 0, 0.24, 0], [0.05, 0.02, 0.35, 0.18, 1.2], [-0.045, -0.03, -0.4, 0.16, 2.6]];
-  const pos = [], nor = [];
+  const parts = [[0, 0, 0, 0.27, 0], [0.05, 0.02, 0.35, 0.2, 1.2], [-0.045, -0.03, -0.4, 0.18, 2.6], [0.02, -0.05, 0.55, 0.15, 4.1], [-0.03, 0.05, -0.6, 0.14, 5.3]];
+  const pos = [], nor = [], gc = [];
   parts.forEach(([x, z, lean, h, ry]) => {
-    const c = new THREE.ConeGeometry(0.034, h, 4, 1).toNonIndexed();
-    c.translate(0, h / 2, 0); c.rotateZ(lean); c.rotateY(ry); c.translate(x, 0, z);
+    const c = new THREE.ConeGeometry(0.03, h, 3, 1, true).toNonIndexed();
+    c.translate(0, h / 2, 0); for (let i = 0; i < c.attributes.position.count; i++) { const k = c.attributes.position.getY(i) / h, v = 0.74 + 0.4 * k; gc.push(v * (1 + 0.06 * k), v, v * (1 - 0.1 * k)); } c.rotateZ(lean); c.rotateY(ry); c.translate(x, 0, z);
     pos.push(...c.attributes.position.array); nor.push(...c.attributes.normal.array); c.dispose();
   });
   const tuft = new THREE.BufferGeometry();
   tuft.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   tuft.setAttribute('normal', new THREE.Float32BufferAttribute(nor.map((v, i) => i % 3 === 1 ? 1 : v * 0.3), 3)); // Normalen nach oben: Gras nimmt das Licht des Bodens an
-  // Schneehaube für Tannen: Kegelmantel mit welligem Rand
+  tuft.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
+  // Schneehaube: Kegelmantel mit welligem Rand
   const cap = new THREE.ConeGeometry(1, 1, 16, 1, true);
   const p = cap.attributes.position;
   for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { const a = Math.atan2(p.getZ(i), p.getX(i)); p.setY(i, p.getY(i) + 0.13 * Math.sin(a * 5) + 0.06 * Math.sin(a * 3 + 1)); }
   cap.computeVertexNormals();
-  const patch = new THREE.CircleGeometry(1, 14); patch.rotateX(-Math.PI / 2);
-  return { tuft, cap, patch, trunk: new THREE.CylinderGeometry(0.13, 0.23, 1.5, 8), drift: new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI * 0.55) };
+  const patch = new THREE.CircleGeometry(1, 36); patch.rotateX(-Math.PI / 2);
+  return { tuft, cap, patch, trunk: new THREE.CylinderGeometry(0.13, 0.23, 1.5, 8), drift: (() => {
+    // Schneewehe: läuft am Rand flach aus und geht ohne Kante in den Boden über
+    const L = []; for (let i = 0; i <= 12; i++) { const k = i / 12, q = 1 - k * k; L.push(new THREE.Vector2(k * 1.3, q * q * 0.95 + 0.028)); }
+    const dg = new THREE.LatheGeometry(L.reverse(), 28); return dg;
+  })() };
 })();
 /**
  * Schwebende Insel. opts: { rim, rock, deco: 'snow' | 'grass' | 'none' } (deco wird sonst aus der Bodenfarbe erraten).
@@ -1041,7 +1056,8 @@ function makeIsland(parent, r, top, side, opts = {}) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx); geo.computeVertexNormals();
-    const m = mk(geo, M(0xffffff, { vc: true }), { recv: true, cast: false }, g); m.name = 'islandTop';
+    const lum = {}; cTop.getHSL(lum, THREE.SRGBColorSpace);
+    const m = mk(geo, M(0xffffff, lum.l > 0.92 ? { vc: true, snow: true } : { vc: true }), { recv: true, cast: false }, g); m.name = 'islandTop';
   }
   // --- Erde und Fels darunter (kantig, mit Farbschichten)
   {
@@ -1080,7 +1096,7 @@ function makeIsland(parent, r, top, side, opts = {}) {
   const regDeco = m => { m.userData.gfxDeco = true; (game.deco = game.deco || []).push(m); g.add(m); return m; };
   if (deco === 'snow') {
     const n = Math.round(r * r * 0.26) + 16;
-    const drifts = new THREE.InstancedMesh(DECO_GEO.drift, M(shadeHex(topHex, 1.03)), n);
+    const drifts = new THREE.InstancedMesh(DECO_GEO.drift, M(shadeHex(topHex, 1.03), { snow: true }), n);
     for (let i = 0; i < n; i++) {
       const rimPile = i < 16, a = rimPile ? (i / 16) * Math.PI * 2 + rnd() * 0.25 : rnd() * Math.PI * 2;
       const d = rimPile ? edge(a) * (0.93 + rnd() * 0.035) : r * (0.25 + 0.66 * Math.sqrt(rnd()));
@@ -1092,8 +1108,8 @@ function makeIsland(parent, r, top, side, opts = {}) {
     drifts.receiveShadow = true; drifts.castShadow = false; drifts.userData.keep = 16; regDeco(drifts);
     const gl = gfx.glitter(g, r * 0.93, Math.round(r * r * 1.1)); gl.userData.gfxDeco = true;
   } else if (deco === 'grass') {
-    const n = Math.round(r * r * 1.25);
-    const tufts = new THREE.InstancedMesh(DECO_GEO.tuft, M(0xffffff, { wind: 0.45 }), n);
+    const n = Math.round(r * r * (1.0 + 1.1 * gfx.fx));
+    const tufts = new THREE.InstancedMesh(DECO_GEO.tuft, M(0xffffff, { wind: 0.45, vc: true }), n);
     for (let i = 0; i < n; i++) {
       const a = rnd() * Math.PI * 2, d = r * (0.12 + 0.86 * Math.sqrt(rnd())), s = 0.75 + rnd() * 0.85;
       e.set(0, rnd() * 6.28, 0); q.setFromEuler(e);
@@ -1159,26 +1175,98 @@ function addClouds(parent, color = 0xffffff, n = 4, rad = 16, y = 6) {
     c.scale.setScalar(rand(0.85, 1.25));
     [[0, 0, 0, 1.2, 0.95], [1.05, 0.08, 0.1, 0.92, 0.9], [-1.15, -0.08, 0.1, 0.86, 0.85], [0.3, 0.62, 0, 0.8, 0.9], [1.9, -0.18, 0, 0.55, 0.8], [-0.55, 0.45, -0.2, 0.7, 0.9], [-1.95, -0.22, 0.05, 0.5, 0.8]].forEach(([x, yy, z, s, f]) =>
       mk(G.sphere, mat, { x, y: yy, z, sx: s, sy: s * f * 0.82, sz: s * 0.9, nocast: true }, c));
-    c.userData.a = a; c.userData.r = rad; c.userData.y = c.position.y;
+    c.userData.s = c.scale.x; c.userData.a = a; c.userData.r = rad; c.userData.y = c.position.y;
     list.push(c);
   }
-  onUpdate((dt, t) => list.forEach((c, i) => { const a = c.userData.a + t * 0.012; c.position.x = Math.cos(a) * c.userData.r; c.position.z = Math.sin(a) * c.userData.r - 2; c.position.y = c.userData.y + Math.sin(t * 0.4 + i * 1.7) * 0.18; }));
+  onUpdate((dt, t) => list.forEach((c, i) => { const a = c.userData.a + t * 0.012; c.position.x = Math.cos(a) * c.userData.r; c.position.z = Math.sin(a) * c.userData.r - 2; c.position.y = c.userData.y + Math.sin(t * 0.4 + i * 1.7) * 0.18;
+    // zieht eine Wolke zwischen Kamera und Insel, schrumpft sie weg, statt die Sicht zu verdecken
+    if (y > 0) { const cs = Math.sin(a) * Math.cos(camFx.yaw) + Math.cos(a) * Math.sin(camFx.yaw), k = clamp((cs - 0.1) / 0.45, 0, 1), f = 1 - k * k * (3 - 2 * k); c.visible = f > 0.02; c.scale.setScalar(c.userData.s * Math.max(f, 0.02)); } }));
+}
+/** Sammelt Teile mit Eckfarben zu einer einzigen Geometrie (ein Draw Call je Baum) */
+function geoBuilder() {
+  const pos = [], nor = [], col = [], idx = [];
+  return {
+    /** p: Punkte [x,y,z], c: Farben [r,g,b], ix: Dreiecke; Normalen werden je Teil weich berechnet */
+    add(p, c, ix) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
+      const o = pos.length / 3; for (const v of p) pos.push(v); for (const v of c) col.push(v); for (const v of g.attributes.normal.array) nor.push(v); for (const v of ix) idx.push(v + o); g.dispose();
+    },
+    geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g; }
+  };
+}
+/** Drehkörper-Ringe zu Dreiecken verbinden (n Ecken je Ring, m Ringe) */
+function ringIdx(n, m) { const ix = []; for (let j = 0; j < m - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; ix.push(a, a + n, b, b, a + n, b + n); } return ix; }
+function addTrunk(B, hex, r0, r1, h) {
+  const N = 9, p = [], c = [], col = new THREE.Color(hex), dk = new THREE.Color(shadeHex(hex, 0.72));
+  for (let j = 0; j < 4; j++) for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, k = j / 3, rr = lerp(r0 * (k === 0 ? 1.35 : 1), r1, k) * (1 + 0.1 * Math.sin(a * 3 + j)); p.push(Math.cos(a) * rr, k * h, -Math.sin(a) * rr); const q = lerp(1, 0, k * 0.8) * 0.5 + (i % 2) * 0.25; c.push(lerp(col.r, dk.r, q), lerp(col.g, dk.g, q), lerp(col.b, dk.b, q)); }
+  const ix = ringIdx(N, 4).map((v, i, A) => { const t = i - i % 3; return A[t + [0, 2, 1][i % 3]]; }); B.add(p, c, ix);
+}
+const plantGeo = new Map();
+/** Einzelner Zweigkranz im Maß von G.cone (Radius 1, Höhe 1), Eckfarben als Helligkeit: für geschmückte Bäume */
+function tierGeo(lob) {
+  const key = 'z' + lob; if (plantGeo.has(key)) return plantGeo.get(key);
+  const rnd = seeded(lob * 77 + 3), B = geoBuilder(), N = lob * 5, p = [], c = [], js = []; for (let i = 0; i < lob; i++) js.push(0.8 + rnd() * 0.4);
+  const f = i => 1 - Math.abs(((i / 5) % 1) - 0.5) * 2, push = (r, y, a, v) => { p.push(Math.cos(a) * r, y, Math.sin(a) * r); c.push(v * (0.94 + 0.1 * v), v, v * 0.97); };
+  [0.02, 0.3, 0.6, 0.84, 1].forEach(t => { for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, q = f(i), o = t * t; push(Math.pow(t, 0.9) * (1 + o * (0.17 * q * js[Math.floor(i / 5)] - 0.1)), 0.5 - Math.pow(t, 0.93) - o * (0.1 * q - 0.05), a, clamp(0.62 + 0.45 * t * q + 0.22 * (1 - t) + 0.12 * o, 0, 1.2)); } });
+  for (const [t, y] of [[0.9, -0.5], [0.3, -0.2]]) for (let i = 0; i < N; i++) push(t, y, i / N * Math.PI * 2, 0.45);
+  B.add(p, c, ringIdx(N, 7).map((_, i, A) => { const t = i - i % 3; return A[t + [0, 2, 1][i % 3]]; }));
+  const g = B.geo(); plantGeo.set(key, g); return g;
+}
+/** Laubbaum: knubbelige Krone mit Farbverlauf und abstehenden Blättern */
+function treeGeo(leaf, trunk, v) {
+  const key = 't' + leaf + ':' + trunk + ':' + v; if (plantGeo.has(key)) return plantGeo.get(key);
+  const rnd = seeded(leaf ^ (v * 7919 + 13)), B = geoBuilder(); addTrunk(B, trunk, 0.2, 0.12, 1.5);
+  const lo = new THREE.Color(shadeHex(leaf, 0.7)), mid = new THREE.Color(leaf), hi = new THREE.Color(shadeHex(leaf, 1.17)).lerp(new THREE.Color(0xfff3b0), 0.12), c = new THREE.Color();
+  const shade = (y, up) => { const k = clamp((y - 1.0) / 2.0 * 0.6 + (up * 0.5 + 0.5) * 0.5, 0, 1); return k < 0.5 ? c.copy(lo).lerp(mid, k * 2) : c.copy(mid).lerp(hi, k * 2 - 1); };
+  const blobs = [[0, 1.95, 0, 0.93], [0.58, 1.58, 0.2, 0.66], [-0.54, 1.62, -0.15, 0.7], [0.05, 1.62, 0.6, 0.6], [-0.12, 1.75, -0.6, 0.6], [0.02, 2.55, 0.08, 0.58], [-0.4, 2.3, 0.34, 0.42], [0.42, 2.25, -0.2, 0.46]];
+  blobs.forEach(([bx, by, bz, br], bi) => {
+    const N = 16, m = 9, p = [], cc = [];
+    for (let j = 0; j < m; j++) for (let i = 0; i < N; i++) {
+      const th = Math.PI * (0.02 + 0.96 * j / (m - 1)), a = i / N * Math.PI * 2, nx = Math.sin(th) * Math.cos(a), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(a);
+      const bump = 1 + 0.09 * Math.sin(nx * 7 + bi * 2) * Math.sin(nz * 7 + v) + 0.06 * Math.sin(ny * 9 + nx * 5 + bi);
+      const y = by + ny * br * bump; p.push(bx + nx * br * bump, y, bz + nz * br * bump); shade(y, ny); const w = 0.95 + 0.1 * Math.max(0, bump - 0.95) * 5; cc.push(c.r * w, c.g * w, c.b * w);
+    }
+    const ix = ringIdx(N, m).map((_, i, A) => { const t = i - i % 3; return A[t + [0, 2, 1][i % 3]]; }); B.add(p, cc, ix);
+    // Blätter: kleine Rauten, die aus der Krone stehen
+    const lp = [], lc = [], li = []; const n = Math.round(26 * br / 0.6);
+    for (let i = 0; i < n; i++) {
+      const u = rnd() * 2 - 0.75, a = rnd() * 6.283, sy = clamp(u, -0.7, 1), sr = Math.sqrt(1 - sy * sy), N3 = V3(Math.cos(a) * sr, sy, Math.sin(a) * sr), P = V3(bx, by, bz).addScaledVector(N3, br * 1.0);
+      const T = V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(N3).normalize(), D = N3.clone().multiplyScalar(0.5).addScaledVector(V3().crossVectors(N3, T), 0.75).normalize(), L = 0.13 + rnd() * 0.08, W = 0.05 + rnd() * 0.02, o = lp.length / 3;
+      const A = P.clone().addScaledVector(D, -0.03), Bp = P.clone().addScaledVector(D, L * 0.5).addScaledVector(T, W), C = P.clone().addScaledVector(D, L), E2 = P.clone().addScaledVector(D, L * 0.5).addScaledVector(T, -W);
+      [A, Bp, C, E2].forEach(q => lp.push(q.x, q.y, q.z)); shade(P.y + 0.25, sy); const w = 0.94 + rnd() * 0.2; for (let k = 0; k < 4; k++) lc.push(c.r * w, c.g * w, c.b * w);
+      li.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    }
+    B.add(lp, lc, li);
+  });
+  const g = B.geo(); plantGeo.set(key, g); return g;
+}
+/** Tanne: fünf hängende Zweigkränze mit gezacktem Saum, dunkel nach innen, hell an den Spitzen, auf Wunsch verschneit */
+function firGeo(col, snow, v) {
+  const key = 'f' + col + ':' + snow + ':' + v; if (plantGeo.has(key)) return plantGeo.get(key);
+  const rnd = seeded(col ^ (v * 104729 + 5)), B = geoBuilder(); addTrunk(B, 0x8f6a4e, 0.17, 0.12, 0.7);
+  const dark = new THREE.Color(shadeHex(col, 0.55)), mid = new THREE.Color(col), tip = new THREE.Color(shadeHex(col, 1.2)), white = new THREE.Color(0xfbfdff), blue = new THREE.Color(0xdfe8f8), c = new THREE.Color();
+  // [Höhe der Spitze, Radius, Fall]
+  [[1.42, 1.12, 1.05], [1.9, 0.94, 1.02], [2.32, 0.74, 0.92], [2.7, 0.53, 0.82], [3.05, 0.31, 0.72]].forEach(([y1, r, h], ti) => {
+    const N = 60, lob = 14 - ti * 2, ts = [0.03, 0.3, 0.58, 0.82, 1.0], p = [], cc = [], ph = rnd() * 6.28, js = []; for (let i = 0; i < lob; i++) js.push(0.86 + rnd() * 0.26);
+    const q0 = a => Math.floor((a + ph) / 6.283185 * lob) % lob;
+    const lobe = a => { const q = ((a + ph) / 6.283185 * lob) % lob, f = Math.abs((q % 1) - 0.5) * 2; return [1 - f, js[Math.floor(q) % lob]]; };
+    ts.forEach((t, j) => { for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2, [f, j2] = lobe(a), out = t * t, rr = r * Math.pow(t, 0.88) * (1 + out * (0.2 * f * j2 - 0.13)), y = y1 - h * Math.pow(t, 0.92) - out * (0.1 * f - 0.05) + (snow && t < 0.9 ? 0.03 : 0);
+      { const sw = 0.09 * out * Math.sin(q0(a) * 2.4); p.push(Math.cos(a + sw) * rr, y - out * 0.05 * Math.sin(q0(a) * 1.7 + 1), Math.sin(a + sw) * rr); } c.copy(mid).lerp(dark, (1 - f) * 0.4 * out + (t < 0.2 && ti < 4 ? 0.5 : 0)).lerp(tip, f * out * 0.6 + ti * 0.05);
+      if (snow) { const w = clamp((f * 0.35 + 0.75 - Math.abs(t - 0.5) * 1.1 + 0.28 * Math.sin(a * 3 + ph) + 0.2 * Math.sin(a * 7 + ph * 2) + (rnd() - 0.5) * 0.15) * 2.0 - 1.05, 0, 1) * (t > 0.95 ? 0.2 : 0.96); c.lerp(f > 0.4 ? white : blue, w); }
+      cc.push(c.r, c.g, c.b);
+    } });
+    // Unterseite
+    for (const [t, yy] of [[0.94, -0.02], [0.35, 0.26]]) for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, [f, j2] = lobe(a), rr = r * t * (1 + (t > 0.5 ? 0.2 * f * j2 - 0.13 : 0)); p.push(Math.cos(a) * rr, y1 - h + yy - (t > 0.5 ? 0.1 * f - 0.05 : 0), Math.sin(a) * rr); cc.push(dark.r, dark.g, dark.b); }
+    const ix = ringIdx(N, ts.length + 2).map((_, i, A) => { const t = i - i % 3; return A[t + [0, 2, 1][i % 3]]; }); B.add(p, cc, ix);
+  });
+  const g = B.geo(); plantGeo.set(key, g); return g;
 }
 function tree(parent, x, z, s = 1, leaf = 0x8fd18b, trunk = 0xa77b5a) {
   const g = grp(parent, x, 0, z);
   g.scale.setScalar(s);
-  const k = Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * 3;
-  mk(DECO_GEO.trunk, trunk, { y: 0.75 }, g);
-  mk(G.cylLo, trunk, { x: 0.2, y: 1.12, sx: 0.055, sy: 0.55, sz: 0.055, rz: -0.85 }, g);
-  const lf = M(leaf, { wind: 0.02 }), hi = M(shadeHex(leaf, 1.1), { wind: 0.02 }), lo = M(shadeHex(leaf, 0.9), { wind: 0.02 });
-  const crown = grp(g, 0, 0, 0, k);
-  mk(G.sphere, lf, { y: 1.92, s: 0.95 }, crown);
-  mk(G.sphere, lo, { x: 0.58, y: 1.55, z: 0.2, s: 0.66 }, crown);
-  mk(G.sphere, lo, { x: -0.52, y: 1.6, z: -0.15, s: 0.7 }, crown);
-  mk(G.sphere, lf, { x: 0.05, y: 1.62, z: 0.62, s: 0.58 }, crown);
-  mk(G.sphere, lf, { x: -0.12, y: 1.75, z: -0.62, s: 0.6 }, crown);
-  mk(G.sphere, hi, { y: 2.56, z: 0.1, s: 0.56 }, crown);
-  mk(G.sphere, hi, { x: -0.36, y: 2.38, z: 0.34, s: 0.36, nocast: true }, crown);
+  const k = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); g.rotation.y = k * 6.283;
+  mk(treeGeo(leaf, trunk, Math.floor(k * 2.99)), M(0xffffff, { vc: true, wind: 0.02, side: THREE.DoubleSide }), {}, g);
   addCollider(x, z, 0.45 * s);
   return g;
 }
@@ -1186,13 +1274,7 @@ function fir(parent, x, z, s = 1, col = 0x5fae86, snow = false) {
   const g = grp(parent, x, 0, z); g.scale.setScalar(s);
   const k = Math.abs(Math.sin(x * 12.9898 + z * 78.233));
   g.rotation.y = k * 6; g.rotation.z = (k - 0.5) * 0.06;
-  mk(G.cylLo, 0x8f6a4e, { y: 0.3, sx: 0.15, sy: 0.6, sz: 0.15 }, g);
-  const snowMat = snow ? M(0xffffff, { wind: 0.01 }) : null;
-  [[0.84, 1.1, 1.1], [1.44, 0.88, 1.0], [2.0, 0.66, 0.92], [2.5, 0.43, 0.84]].forEach(([y, r, h], i) => {
-    mk(G.cone, M(shadeHex(col, 0.88 + i * 0.065), { wind: 0.01 }), { y, sx: r, sy: h, sz: r, ry: i * 0.7 }, g);
-    if (snow) mk(DECO_GEO.cap, snowMat, { y: y + h * 0.2 + 0.015, sx: r * 0.66, sy: h * 0.6, sz: r * 0.66, ry: i * 1.3, nocast: true }, g);
-  });
-  if (snow) mk(G.sphere, snowMat, { y: 2.93, s: 0.075, nocast: true }, g);
+  mk(firGeo(col, !!snow, Math.floor(k * 2.99)), M(0xffffff, { vc: true, wind: 0.01 }), {}, g);
   addCollider(x, z, 0.5 * s);
   return g;
 }
@@ -1315,6 +1397,11 @@ function lightString(parent, pts, n, colors, sag = 0.5) {
 }
 /** Partikel (Schnee, Blätter, Herzen). opts: { h, size, tex, colors, speed, drift } wie bisher, optional glow (Helligkeit über 1 leuchtet), spin. Läuft komplett auf der GPU. */
 function particles(parent, n, area, opts) {
+  // Schneefall bekommt eine vordere Ebene: wenige große, weiche Flocken dicht vor der Kamera
+  if (opts && opts.tex === dotTex && opts.h >= 9 && opts.colors && opts.colors.length === 1 && gfx.fx > 0.6) {
+    const near = gfx.particles(parent, 16, 5.5, { h: 8, size: 0.3, tex: gfx.softTex, colors: [0xffffff], speed: 0.95, drift: 0.8 });
+    near.position.set(Math.sin(CAM_YAW) * 8, 5.5, Math.cos(CAM_YAW) * 8); near.renderOrder = 5;
+  }
   return gfx.particles(parent, Math.max(8, Math.round(n * (0.55 + 0.45 * gfx.fx))), area, opts);
 }
 
@@ -2812,7 +2899,7 @@ BUILD.hof = (R) => {
   makeIsland(R, 9.5, 0xf4f7fc, 0xb9967c, { rim: 0xffffff, rock: 0xb8aaa0 });
   addClouds(R, 0xffffff, 4);
   particles(R, 150, 9.5, { h: 9, size: 0.15, tex: dotTex, colors: [0xffffff], speed: 0.55, drift: 0.35 });
-  for (let i = 0; i < 9; i++) { const a = i * 0.8, d = 3 + (i % 4) * 1.3; mk(G.cylLo, 0xcfe0bf, { x: Math.cos(a) * d, y: 0.005, z: Math.sin(a) * d, sx: 0.5, sy: 0.01, sz: 0.35, ry: a, cast: false, recv: true }, R); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.8, d = 3 + (i % 4) * 1.3; mk(G.cylLo, 0xe2e9e2, { x: Math.cos(a) * d, y: 0.005, z: Math.sin(a) * d, sx: 0.5, sy: 0.01, sz: 0.35, ry: a, cast: false, recv: true }, R); }
   for (let i = 0; i < 6; i++) mk(G.cylLo, 0xe3e6ef, { x: 0.4 + i * 0.75, y: 0.01, z: 4.2 - i * 0.2, sx: 0.4, sy: 0.02, sz: 0.3, cast: false, recv: true }, R);
   // Wohnhaus nach dem echten Hof: Schweifgiebel von 1908, Stuck, Rundbogentor
   const HRY = 0.55, house = fronderathHouse(R, -5.0, -4.3, HRY);
@@ -2963,6 +3050,7 @@ BUILD.invita = (R) => {
   mk(G.box, 0xffffff, { x: -5.6, y: 0.1, sx: 0.06, sy: 0.2, sz: 11.4, nocast: true }, R);
   const lamps = [-4.2, 0.2].map(x => mk(G.sphere, 0xfff2c4, { x, y: 2.9, z: -5.5, sx: 0.25, sy: 0.18, sz: 0.12, mat: { emissive: 0xffe3a0, ei: 0.6 } }, R));
   [-4.2, 0.2].forEach(x => gfx.halo(R, x, 2.85, -5.3, 1.7, 0xffdca0, 0.3));
+  gfx.shaft(R, 2.6, 1.85, -5.5, 0, 3.3, 2.7, { color: 0xffeec4, strength: 0.13, slope: 0.8, slant: -0.3 });
   gfx.lightPool(R, 2.3, -3.7, 2.3, 0xfff0c4, 0.26, 0.135).scale.z = 1.5; // Sonnenfleck vom Fenster
   // Fenster
   const win = grp(R, 2.6, 1.85, -5.6);
@@ -3317,7 +3405,7 @@ BUILD.berge = (R, opts = {}) => {
 BUILD.gipfel = (R) => {
   setSky('#9dccf5', '#f1f6ff'); setMood('alpin');
   makeIsland(R, 6.2, 0xb6c79a, 0x9a8f88, { rim: 0xa8bb8c, rock: 0x9f9a95 });
-  for (let i = 0; i < 6; i++) { const a = i * 1.1; mk(G.sphereLo, 0xffffff, { x: Math.cos(a) * 4.4, y: 0.05, z: Math.sin(a) * 4.4, sx: 0.9, sy: 0.12, sz: 0.6, cast: false }, R); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.1; mk(DECO_GEO.drift, M(0xffffff, { snow: true }), { x: Math.cos(a) * 4.4, y: 0, z: Math.sin(a) * 4.4, sx: 0.8, sy: 0.3, sz: 0.55, ry: a, cast: false, recv: true }, R); }
   // ferne Gipfel und Wolken unterhalb
   [[-14, -10, 7, 0x9aa0bb], [12, -12, 8, 0x8f95b0], [-4, -16, 9, 0xa3a6bd], [16, 2, 6, 0x9aa0bb], [-16, 4, 6, 0x8f95b0]].forEach(([x, z, h, c]) => {
     rockPeak(R, x, -6, z, 4.4, h, c);
@@ -3408,7 +3496,7 @@ BUILD.markt = (R) => {
   // Baum
   const xt = grp(R, 0, 0, -7.0);
   mk(G.cyl, 0x8f6a4e, { y: 0.4, sx: 0.3, sy: 0.8, sz: 0.3 }, xt);
-  [[1.4, 2.0, 1.5], [2.6, 1.6, 1.3], [3.6, 1.2, 1.1], [4.5, 0.8, 0.9]].forEach(([y, r, h]) => { mk(G.cone, 0x4f9c78, { y, sx: r, sy: h * 1.3, sz: r }, xt); mk(G.cone, 0xffffff, { y: y + h * 0.42, sx: r * 0.42, sy: h * 0.42, sz: r * 0.42, nocast: true }, xt); });
+  [[1.4, 2.0, 1.5], [2.6, 1.6, 1.3], [3.6, 1.2, 1.1], [4.5, 0.8, 0.9]].forEach(([y, r, h]) => { mk(tierGeo(15), M(0x4f9c78, { vc: true }), { y, sx: r, sy: h * 1.3, sz: r }, xt); mk(tierGeo(15), M(0xffffff, { vc: true }), { y: y + h * 0.42, sx: r * 0.42, sy: h * 0.42, sz: r * 0.42, nocast: true }, xt); });
   const star = mk(G.oct, 0xffd166, { y: 5.4, sx: 0.4, sy: 0.4, sz: 0.12, mat: { basic: true } }, xt);
   gfx.halo(xt, 0, 5.4, 0, 2.2, 0xffd98a, 0.5); gfx.lightPool(R, 0, -5.4, 3.2, 0xffc88a, 0.16);
   onUpdate((dt, t) => { star.rotation.y = t; });
@@ -3734,7 +3822,7 @@ const E = window.E = {
   $, sleep, rand, clamp, lerp, easeInOut, easeOutBack, V3, esc, arr, pick,
   G, M, mk, grp, capsule, canvasTex, photoTex, sparkleTex, dotTex, leafTex, heartTex,
   Chibi, makeBee, CHAR, ALLCHARS, SPEAKERS, julia, jannis, lotti, lene, frauBerg, resi, klaus,
-  makeIsland, addClouds, tree, fir, flowers, pumpkin, fence, textSign, polaroidMesh, lightString, particles, snowmanAt, carAt, setSky,
+  makeIsland, addClouds, tree, fir, tierGeo, flowers, pumpkin, fence, textSign, polaroidMesh, lightString, particles, snowmanAt, carAt, setSky,
   // Grafik (neu): Stimmungen, Effekte, Qualität
   wallPhoto, viewPhotos, rockPeak, gfx, setMood, shadeHex, water: gfx.water, smoke: gfx.smoke, glitter: gfx.glitter, lightPool: gfx.lightPool, halo: gfx.halo, blobShadow: gfx.blobShadow, setQuality: gfx.setQuality, startCamIntro,
   game, player, onUpdate, addCollider, tween, placeChar, walkTo, addInteract, disableInteract, enableInteract,

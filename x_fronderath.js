@@ -403,6 +403,7 @@ export default function install(E) {
         g.strokeStyle = '#8a5a3a'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, w - 10);
       });
       const dance = mk(G.plane, danceMat, { x: 0.5, y: 0.1, z: 0.5, sx: 4.6, sy: 4.6, rx: -Math.PI / 2, cast: false, recv: true }, R);
+      E.gfx.shaft(R, -2.0, 4.4, -5.2, 0, 1.6, 1.0, { color: 0xffd08a, strength: 0.13, slope: 0.75, slant: 0.35, max: 8 }); E.gfx.shaft(R, 3.6, 4.4, -5.2, 0, 1.6, 1.0, { color: 0xffd08a, strength: 0.05, slope: 0.75, slant: -0.3, max: 8 });
       // Discokugel und Lichtpunkte
       const ball = grp(R, 0.5, 4.0, 0.5);
       mk(G.sphere, 0xaebbd2, { s: 0.34, mat: { emissive: 0x6f86a8, ei: 0.25 } }, ball);
@@ -680,6 +681,7 @@ export default function install(E) {
       // Betonboden
       mk(G.rboxS, 0xbfb3a2, { y: 0.03, sx: 9.8, sy: 0.12, sz: 9.4, cast: false, recv: true }, R);
       const sunPatch = mk(G.plane, 0xfff2c8, { x: 0.9, y: 0.1, z: 1.9, sx: 2.6, sy: 3.2, rx: -Math.PI / 2, rz: 0.35, nocast: true, mat: { basic: true, opacity: 0.28, depthWrite: false } }, R);
+      E.gfx.shaft(R, 3.4, 4.3, -4.4, 0, 2.6, 1.0, { color: 0xffe2a6, strength: 0.12, slope: 0.72, slant: -0.42, max: 8 });
       // Wände: unten alter Putz, oben Ziegel
       const palette = ['#b5553f', '#a94a38', '#c26a4f', '#9c4433', '#bb5e45', '#c97a5c'];
       mk(G.box, 0xf1ebdf, { y: 0.9, z: -4.55, sx: 9.8, sy: 1.8, sz: 0.25, recv: true }, R);
