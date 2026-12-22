@@ -431,10 +431,10 @@
 <div id="loading"><div><span class="heartbeat">♥</span><br>Einen Moment, die Welt wird gebaut …</div></div>
 
 <!-- Texte vom Autor: muss VOR dem Spielcode geladen werden -->
-<script>window.BUILD_V = "1222a";</script>
-<script src="story2.js?v=1222a"></script>
-<script src="minigames.js?v=1222a"></script>
-<script src="music.js?v=1222a"></script>
+<script>window.BUILD_V = "1222b";</script>
+<script src="story2.js?v=1222b"></script>
+<script src="minigames.js?v=1222b"></script>
+<script src="music.js?v=1222b"></script>
 <script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_feel.js"];</script>
 <script>
   // Falls Three.js nicht geladen werden kann (z. B. keine Verbindung), freundliche Meldung statt leerem Bildschirm
@@ -456,7 +456,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createGfx } from './vendor/gfx.js?v=1222a';
+import { createGfx } from './vendor/gfx.js?v=1222b';
 
 /* =====================================================================
    0. Texte laden
@@ -2179,7 +2179,7 @@ function hintKey() {
   }
   if (berg) order.push(['berge', !flag('rehe_weg') ? 'berge_rehe' : p === 'gipfel' ? 'berge_fernrohr' : 'berge_gondel']);
   if (d[3] === null) order.push(['markt', 'markt_quiz']);
-  order.push(['markt', 'markt_kiste']);
+  order.push(['markt', flag('schloss_ok') ? (giftReady() ? 'markt_geburtstag' : 'markt_warten') : 'markt_kiste']);
   const here = order.find(([pl]) => pl === p || (p === 'gipfel' && pl === 'berge'));
   // nur Orte, die schon offen sind, kommen als "nächster Schritt" in Frage
   const next = here || order.find(([pl]) => placeOpen(pl)) || order[0];
@@ -3479,9 +3479,15 @@ BUILD.markt = (R) => {
   hot('kiste', gb, {
     hy: 1.0, r: 1.2, sy: 2.9, reach: 2.6, spSize: 0.9,
     act: async () => {
-      const ok = await openLock();
-      if (!ok) return;
-      await playScene('schloss_offen', []);
+      const known = flag('schloss_ok');
+      if (!known) {
+        if (!await openLock()) return;
+        setFlag('schloss_ok');
+        if (!giftReady()) { await playScene('kiste_zu_frueh', []); toast(giftWait() + ' Dein Stand ist gespeichert, bis dahin kannst du alles weiter erkunden.', 6000); return; }
+      } else if (!giftReady()) {
+        await playScene('kiste_wartet', []); toast(giftWait(), 4200); return;
+      }
+      await playScene(known ? 'schloss_geburtstag' : 'schloss_offen', []);
       await openGift();
       await finale();
     }
@@ -3556,6 +3562,13 @@ async function goPlace(id, opts = {}) {
   game.input = true; saveState();
 }
 
+/** Die Geschenkkiste geht frühestens an Julias Geburtstag auf: 27.12.2026, 0 Uhr deutscher Zeit (mit ?dev an der Adresse schon vorher) */
+const GIFT_DAY = Date.UTC(2026, 11, 26, 23, 0, 0);
+function giftReady() { return Date.now() >= GIFT_DAY || new URLSearchParams(location.search).has('dev'); }
+function giftWait() {
+  const n = Math.ceil((GIFT_DAY - Date.now()) / 864e5);
+  return n > 1 ? `Noch ${n} Tage.` : 'Heute Nacht um zwölf ist es so weit.';
+}
 async function finale() {
   if (EXT.finale) return EXT.finale();
   game.input = false;

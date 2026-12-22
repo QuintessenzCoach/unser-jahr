@@ -54,9 +54,9 @@ export default function install(E) {
         }
       },
       hotel: {
-        name: 'Das Hotel',
+        name: 'Das Boutique-Hotel',
         enter: [
-          'Ein Hotelflur. Dicker Teppich, warmes Licht, und am Ende des Flurs ein großes Fenster. Dahinter leuchtet noch der Abendhimmel.',
+          'Ein Boutique-Hotel in Köln. Dicker Teppich, warmes Licht, und am Ende des Flurs ein großes Fenster. Dahinter leuchtet noch der Abendhimmel.',
           'Jannis: Zimmer 27. Erst Schließfach 12, jetzt Zimmer 27. Reiner Zufall natürlich.',
           'Julia: Natürlich.'
         ],
@@ -323,10 +323,10 @@ export default function install(E) {
     photoCaptions: { finale: 'Dezember 2026: Weihnachtsmarkt, wir vier' },
     gutschein: {
       kicker: 'Gutschein für Julia',
-      headline: 'Neptunbad Köln und eine Hotelnacht. Nur wir zwei.',
+      headline: 'Boutique-Hotel in Köln, Neptunbad inklusive. Nur wir zwei.',
       lines: [
         'Ein ganzer Tag im Neptunbad in Ehrenfeld: Sauna, Spa, warmes Wasser und niemand, der nach einem Snack fragt.',
-        'Danach eine Nacht im Hotel, mit Frühstück und ohne Eile. Den Termin suchst du aus.',
+        'Danach eine Nacht im Boutique-Hotel in Köln, mit Frühstück und ohne Eile. Den Termin suchst du aus.',
         'Die große Lotta bleibt über Nacht bei den Mädels. Vertraglich abgesichert von Hakima, also wasserdicht.',
         'Kein Wecker, keine Brotdosen. Dafür ich, der mit dir flirtet, als hätten wir gerade erst gematcht.',
         'Was im Hotel passiert, bleibt im Hotel. Die Flöte bringe ich mit.'
@@ -1326,7 +1326,7 @@ export default function install(E) {
 
     return { start: [0.2, 2.6], bounds: { rect: [-3.4, 3.5, -3.5, 3.9] }, camDist: 15, camCenter: [-0.2, -1.2], bannerSmall: 'Später am Abend' };
   }
-  E.registerPlace('hotel', { name: 'Das Hotel', open: () => E.flag('aufguss_ok'), build: buildHotel });
+  E.registerPlace('hotel', { name: 'Das Boutique-Hotel', open: () => E.flag('aufguss_ok'), build: buildHotel });
 
   /* ------------------------------------------------------------------
      4. Zimmer 27: Kerzen, Rosenblätter, letzter Herzbrief, Blende, Gutschein

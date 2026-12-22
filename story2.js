@@ -714,6 +714,24 @@ window.STORY2 = {
       "Lotti: Mama, das war falsch! Glaub ich. Ich weiß es nicht. Aber Papa hat gerade so komisch geguckt.",
       "Jannis: Schau nochmal in dein Notizbuch, Schatz. Die Reihenfolge stimmt schon so."
     ],
+    kiste_zu_frueh: [
+      "Zwei, sieben, eins, zwei. Klick.",
+      "Das Schloss springt auf. Aber unter der Schleife klemmt ein Kärtchen: „Erst am 27.12. öffnen!“",
+      "Julia: 27.12. Der Code ist mein Geburtstag. Und die Kiste nimmt das offenbar sehr genau.",
+      "Jannis: Ganz genau. Den Code hast du geknackt, den Rest gibt es an deinem Geburtstag.",
+      "Lene: Auf!",
+      "Lotti: Nein, Lene. Papa hat gesagt, noch nicht. Ich hab auch schon gefragt. Oft."
+    ],
+    kiste_wartet: [
+      "Das Schloss ist schon offen. Auf dem Kärtchen steht immer noch: „Erst am 27.12. öffnen!“",
+      "Jannis: Nicht schütteln, Schatz. An deinem Geburtstag gehört sie dir."
+    ],
+    schloss_geburtstag: [
+      "Das Kärtchen an der Schleife hat sich umgedreht. Jetzt steht da: „Alles Gute zum Geburtstag, Julia!“",
+      "Jannis: Weil ich bei dir nie vergessen will, was das Wichtigste ist. Du.",
+      "Jannis: Und ehrlich gesagt war es der einzige Code, den ich mir ganz sicher merken kann.",
+      "Lene: Auf!"
+    ],
     schloss_offen: [
       "Zwei, sieben, eins, zwei. Klick.",
       "Julia: Moment … 27.12. Das ist ja mein Geburtstag.",
@@ -771,6 +789,14 @@ window.STORY2 = {
       "Herr Klaus am Glühweinstand weiß mehr, als er zugibt.",
       "Sprich mit Herrn Klaus und beantworte seine vier Fragen über euch zwei. Tipp: Alles fing mit einem Wisch nach rechts an."
     ],
+    markt_warten: [
+      "Den Code hast du geknackt. Die Kiste wartet jetzt nur noch auf den richtigen Tag.",
+      "Am 27.12., an deinem Geburtstag, geht sie auf. Bis dahin kannst du fehlende Herzbriefe und goldene Bienen suchen."
+    ],
+    markt_geburtstag: [
+      "Heute darf die große Kiste auf dem Weihnachtsmarkt aufgehen.",
+      "Fahr zum Weihnachtsmarkt und tippe die Kiste an."
+    ],
     markt_kiste: [
       "Du hast alle vier Ziffern. Fehlt nur noch die Kiste.",
       "Tippe die Kiste an und stell die Ziffern aus deinem Notizbuch der Reihe nach ein: 2, 7, 1, 2."
@@ -790,10 +816,10 @@ window.STORY2 = {
 
   gutschein: {
     kicker: "Gutschein für Julia",
-    headline: "Neptunbad Köln & eine Nacht im Hotel. Nur wir zwei.",
+    headline: "Neptunbad & eine Nacht im Boutique-Hotel in Köln. Nur wir zwei.",
     lines: [
       "Ein ganzer Tag im Neptunbad in Ehrenfeld: Sauna, Spa, warmes Wasser und niemand, der uns nach einem Snack fragt.",
-      "Danach eine Nacht im Hotel. Kein Wecker, keine Brotdosen, kein Bällebad. Die Mädels machen derweil Party mit Babysitterin Lotta.",
+      "Danach eine Nacht im Boutique-Hotel in Köln. Kein Wecker, keine Brotdosen, kein Bällebad. Die Mädels machen derweil Party mit Babysitterin Lotta.",
       "Abendessen, ein Glas Wein, und ich flirte mit dir, als hätten wir uns gerade erst kennengelernt.",
       "Was im Hotel passiert, bleibt im Hotel. Ich sag nur: Ich hab extra meine guten Socken eingepackt. 😉"
     ],
@@ -805,7 +831,7 @@ window.STORY2 = {
   outro: [
     "Jannis: Das war unser 2026. Ziemlich voll, ziemlich wild und ziemlich schön, und das liegt vor allem an dir.",
     "Jannis: Und alles fing mit einem Daumen an, der den kuscheligen Typen nach rechts gewischt hat. Danke dafür, jeden Tag.",
-    "Lotti: Frohe Weihnachten, Mama! Und alles Gute zum Geburtstag schon mal!",
+    "Lotti: Frohe Weihnachten, Mama! Und alles Gute zum Geburtstag!",
     "Lene: Mama lieb!",
     "Jannis: Ich liebe dich. Und jetzt such dir einen Termin aus, die Sauna wartet."
   ]
