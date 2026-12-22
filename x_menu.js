@@ -1,6 +1,6 @@
 /* x_menu.js: Startbildschirm mit Menü, Speichern und Laden auf drei Plätzen, Outtakes */
 export default function install(E) {
-  const { THREE, camera } = E;
+  
   const $ = id => document.getElementById(id);
   const SLOT_KEY = 'julias-jahr-v3-slots';
   const esc = E.esc;
@@ -151,89 +151,34 @@ export default function install(E) {
 
   /* ---------- Outtakes ---------- */
   const OUT = [
-    { place: 'wohnzimmer', title: 'Der Quietschball', klappe: 14, cam: [2.2, -2.6, 13], lines: [
-      'Szene 1, Klappe 14. Bella soll den Ball holen und ihn Julia vor die Füße legen. Mehr nicht.',
-      'Bella: Quietsch.', 'Jannis: Bella. Ablegen. Aaablegen.', 'Bella: Quietsch. Quietsch. Quietschquietschquietsch.',
-      'Balu legt sich demonstrativ ins Bild. Auf Julias Füße.', 'Balu: Wuff.',
-      'Jannis: Gut. Wir nehmen die Aufnahme, in der sie ihn fallen lässt. Aus Versehen.'] },
-    { place: 'hof', title: 'Die Möhrennase', klappe: 6, cam: [0, 0, 16], lines: [
-      'Szene 4, Klappe 6. Der Schneemann steht perfekt. Das Licht stimmt, der Schnee fällt, Julia kommt aus der Tür.',
-      'Balu frisst die Nase.', 'Jannis: Balu! Das war die dritte Möhre heute!', 'Balu: Wuff.',
-      'Lotti: Papa, der Schneemann guckt jetzt wie Opa, wenn er seine Brille sucht.',
-      'Jannis: Requisite! Wir brauchen eine Möhre. Und einen satten Hund.'] },
-    { place: 'scheune', title: 'Der Tigerfeet-Abgang', klappe: 9, cam: [0, 0, 15], lines: [
-      'Szene 7, Klappe 9. Boogie-Woogie in der Scheune.', 'Jannis: Und fünf, sechs, sieben, acht!',
-      'Jannis dreht Julia ein. Julia dreht sich aus. Jannis dreht sich weiter. Alleine. Richtung Strohballen.',
-      'Julia: Alles gut da hinten?', 'Jannis: Das war Absicht. Das ist der Tigerfeet-Abgang.',
-      'Lene: Nochmal! Papa soll nochmal umfallen!'] },
-    { place: 'buedesheim', title: 'Anwaltsgeheimnis', klappe: 4, cam: [0, 0, 16], lines: [
-      'Szene 11, Klappe 4. Büdesheim. Hakima hat ihren Text selbst geschrieben.',
-      'Hakima: Dazu sage ich nichts ohne meinen Anwalt.', 'Hakima: Moment.', 'Hakima: Ich BIN der Anwalt. Kann ich das nochmal machen?',
-      'Daniel: Sie hat zwölf Seiten abgegeben. Mit Fußnoten.', 'Hakima: Einspruch. Das waren Anlagen.'] },
-    { place: 'hoehle', title: 'Die Sorgenwolke hat einen Hänger', klappe: 3, cam: [0, -3, 16], lines: [
-      'Szene 15, Klappe 3. Die Höhle der Sorgen. Dunkel, ernst, bedeutungsvoll.',
-      'Wölkchen: Ich bin die Sorge, dass alles ... äh.', 'Wölkchen: Text?', 'Jannis: Dass alles zu viel wird.',
-      'Wölkchen: Ach ja. Ich bin die Sorge, dass alles zu viel wird. Buh.',
-      'Lene: Die ist gar nicht gruselig. Die ist flauschig. Darf ich die behalten?', 'Wölkchen: Ich kündige.'] },
-    { place: 'otterberg', title: 'Die Rede des Bürgermeisters', klappe: 2, cam: [0, -1, 16], lines: [
-      'Szene 18, Klappe 2. Otterberg, der Baum soll leuchten. Jan möchte nur kurz etwas sagen.',
-      'Jan: Liebe Familie, liebe Gäste, liebe Otterbergerinnen und Otterberger ...', 'Ilka: Jan. Wir sind zu acht. Im Garten.',
-      'Jan: ... bevor wir den Baum eröffnen, möchte ich zunächst kurz auf die Haushaltslage eingehen.',
-      'Lasse: Mama, der Käse ist schon geschmolzen. Ohne uns.', 'Milla: Ich hab den Stern wieder verloren.',
-      'Jannis: Schnitt! Alle nochmal auf Anfang. Außer der Käse.'] },
-    { place: 'omaopa', title: 'Opas Brille', klappe: 5, cam: [-0.8, -0.6, 13], lines: [
-      'Szene 20, Klappe 5. Opa hat nur einen Satz.', 'Opa: Dann habe ich meine Brille gesucht. Die hatte ich ...',
-      'Opa: Wo ist eigentlich meine Brille?', 'Oma: Auf deiner Nase.', 'Opa: Das steht so nicht im Drehbuch.',
-      'Oma: Doch. Genau so steht es da. Wort für Wort.'] },
-    { place: 'hotel', title: 'Die Flöte', klappe: 23, cam: [0, 0, 14], lines: [
-      'Letzte Szene, Klappe 23. Der Hotelflur ist still. Jannis hebt die Flöte. Der große Moment.',
-      'Fiiiiep.', 'Jannis: Das war die Flöte. Nicht ich.', 'Julia: Spielst du das mit Absicht so?', 'Jannis: Das ist Jazz.',
-      'Eine Tür weiter klopft jemand an die Wand. Im Takt. Immerhin.'] }
+    { place: 'wohnzimmer', title: 'Der Quietschball', klappe: 14 },
+    { place: 'hof', title: 'Die Möhrennase', klappe: 6 },
+    { place: 'scheune', title: 'Der Tigerfeet-Abgang', klappe: 9 },
+    { place: 'buedesheim', title: 'Anwaltsgeheimnis', klappe: 4 },
+    { place: 'hoehle', title: 'Die Sorgenwolke hat einen Hänger', klappe: 3 },
+    { place: 'otterberg', title: 'Die Rede des Bürgermeisters', klappe: 2 },
+    { place: 'omaopa', title: 'Opas Brille', klappe: 5 },
+    { place: 'hotel', title: 'Die Flöte', klappe: 23 }
   ];
   const allOpen = () => { try { return localStorage.getItem('jj-outtakes-alle') === '1'; } catch (e) { return false; } };
   const isOpen = o => allOpen() || E.state.done || !!(E.state.seen && E.state.seen['place_' + o.place]);
   const unlocked = () => OUT.filter(isOpen);
 
   function outtakeMenu() {
-    const o = panel(`<h3>Outtakes</h3><p class="mnote">Was beim Dreh schiefging. Zu jedem Ort, den du besucht hast, gibt es eine verpatzte Szene.</p>
+    const o = panel(`<h3>Outtakes</h3><p class="mnote">Was beim Dreh schiefging. Zu jedem Ort, den du besucht hast, gibt es einen Pannenfilm.</p>
       <div class="mrow">${OUT.map((x, i) => isOpen(x)
         ? `<button class="mslot" data-i="${i}"><div><b>${esc(x.title)}</b><span>${esc(placeLabel(x.place))} · Klappe ${x.klappe}</span></div><i>Ansehen</i></button>`
         : `<button class="mslot empty" disabled><div><b>???</b><span>Noch nicht entdeckt</span></div></button>`).join('')}</div>
       <div style="display:flex;gap:10px"><button class="softbtn" id="oBack">Zurück</button>${unlocked().length > 1 ? '<button class="softbtn" id="oAll">Alle abspielen</button>' : ''}</div>`);
     o.querySelectorAll('.mslot[data-i]').forEach(b => b.onclick = () => { tap(); E.closeOverlay(); playOuttakes([OUT[+b.dataset.i]]); });
     o.querySelector('#oBack').onclick = () => { tap(); E.closeOverlay(); };
-    const a = o.querySelector('#oAll'); if (a) a.onclick = () => { tap(); E.closeOverlay(); playOuttakes(unlocked()); };
+    const a = o.querySelector('#oAll'); if (a) a.onclick = () => { tap(); E.closeOverlay(); playOuttakes(unlocked(), true); };
   }
 
-  async function playOuttakes(list) {
+  /** Die Szenen selbst liegen in x_filme.js, Bühne und Kamera in x_outtakes.js */
+  async function playOuttakes(list, all = false) {
     $('title').classList.add('hidden');
-    const ui = document.createElement('div'); ui.id = 'otUi';
-    ui.innerHTML = '<div class="bar t"></div><div class="bar b"></div><div class="rec">OUTTAKE</div>';
-    const foc = new THREE.Vector3(); let dist = 15, t = 0;
-    for (let n = 0; n < list.length; n++) {
-      const x = list[n];
-      await E.fadeOut();
-      E.game.mode = 'title';
-      try { await E.loadWorld(x.place, {}); } catch (e) { console.error('outtake', x.place, e); continue; }
-      ['hud', 'inv', 'useHint'].forEach(id => { const el = $(id); if (el) el.classList.add('hidden'); });
-      foc.set(x.cam[0], 1.0, x.cam[1]); dist = x.cam[2] * (innerWidth / innerHeight < 0.8 ? 1.25 : 1); t = 0;
-      E.game.cine = (dt) => { t += dt; const yaw = 0.32 + Math.sin(t * 0.22) * 0.2, pitch = 0.7, d = dist * (1 - 0.06 * Math.min(1, t / 14));
-        camera.position.set(foc.x + Math.sin(yaw) * Math.cos(pitch) * d, foc.y + Math.sin(pitch) * d, foc.z + Math.cos(yaw) * Math.cos(pitch) * d); camera.lookAt(foc); };
-      E.game.cine(0);
-      if (!ui.parentNode) document.body.appendChild(ui);
-      ui.querySelector('.rec').textContent = `OUTTAKE ${OUT.indexOf(x) + 1} VON ${OUT.length}`;
-      const clap = document.createElement('div'); clap.id = 'otClap';
-      clap.innerHTML = `<div class="stripes"></div><div class="body"><small>Julias Jahr · Outtake</small><b>${esc(x.title)}</b><div class="meta"><span>${esc(placeLabel(x.place))}</span><span>Klappe ${x.klappe}</span></div></div>`;
-      ui.appendChild(clap);
-      await E.fadeIn();
-      await E.sleep(850); try { E.Sound.tone(900, 0.05, 'square', 0.12); } catch (e) {}
-      await E.sleep(900); clap.style.opacity = 0; clap.style.transform = 'translate(-50%, -80%) rotate(-3deg)'; await E.sleep(380); clap.remove();
-      await E.dialog(x.lines);
-      E.ALLCHARS.forEach(c => { if (c.group.parent && c.hop) c.hop(); });
-      await E.sleep(700);
-    }
-    await E.fadeOut();
-    E.game.cine = null; ui.remove();
+    await E.outtakeFilms.playFilms(list, all, placeLabel);
     await E.showTitle();
     await E.fadeIn();
     outtakeMenu();

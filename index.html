@@ -431,11 +431,11 @@
 <div id="loading"><div><span class="heartbeat">♥</span><br>Einen Moment, die Welt wird gebaut …</div></div>
 
 <!-- Texte vom Autor: muss VOR dem Spielcode geladen werden -->
-<script>window.BUILD_V = "1222d";</script>
-<script src="story2.js?v=1222d"></script>
-<script src="minigames.js?v=1222d"></script>
-<script src="music.js?v=1222d"></script>
-<script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_feel.js"];</script>
+<script>window.BUILD_V = "1222e";</script>
+<script src="story2.js?v=1222e"></script>
+<script src="minigames.js?v=1222e"></script>
+<script src="music.js?v=1222e"></script>
+<script>window.EXT_MODULES = ["x_core.js", "x_home.js", "x_fronderath.js", "x_buedesheim.js", "x_finale.js", "x_polish.js", "x_familie.js", "x_intro.js", "x_menu.js", "x_outtakes.js", "x_filme.js", "x_feel.js"];</script>
 <script>
   // Falls Three.js nicht geladen werden kann (z. B. keine Verbindung), freundliche Meldung statt leerem Bildschirm
   setTimeout(function () {
@@ -456,7 +456,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createGfx } from './vendor/gfx.js?v=1222d';
+import { createGfx } from './vendor/gfx.js?v=1222e';
 
 /* =====================================================================
    0. Texte laden
@@ -3735,7 +3735,7 @@ game.worldOf = (id) => { const it = game.inter.find(i => i.id === id); if (!it) 
 const clock = new THREE.Clock();
 function frame() {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, clock.getDelta()); elapsed += dt;
+  const dt = Math.min(0.05, clock.getDelta()) * (game.timeScale || 1); elapsed += dt;   // timeScale: Zeitlupe in den Outtakes
   const t = elapsed;
   gfx.frameStat(performance.now());
   gfx.update(dt, t, camFx.yaw);
